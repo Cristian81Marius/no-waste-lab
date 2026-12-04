@@ -34,7 +34,9 @@ Fă commit și push pe `main`. Dacă n-a fost nicio activitate, sari peste acest
 
 ## 4. Generează 5–8 idei
 
-- Cel puțin 2 proiecte noi și cel puțin 1 din backlog-ul proiectelor existente (vezi `CLAUDE.md`), dacă preferințele nu spun altfel.
+- Două categorii, cu câmpul `track`, implicit 3–4 idei în fiecare (preferințele pot schimba proporția):
+  - `continuare`: duce mai departe un proiect existent al utilizatorului (vezi `CLAUDE.md`) sau un proiect început aici și oprit (`pauza`, ori `gata` cu o continuare evidentă). Spune în `why` ce exact continuă.
+  - `nou`: un proiect care nu există încă.
 - Categorii variate: aplicație, agent sau automatizare, animație sau video, planificare și organizare, conținut și învățare, unealtă.
 - Fiecare idee:
   - îi aduce utilizatorului ceva concret: timp economisit, bani sau sponsori, sprijin pentru proiectele lui, o abilitate pe care o vrea;
@@ -47,6 +49,7 @@ Fă commit și push pe `main`. Dacă n-a fost nicio activitate, sari peste acest
 ## 5. Scrie fiecare idee în panou
 
 `db_write` cu `op: "set"` pe `ideas/<slug>-<ts>`, cu câmpurile:
+- `track` (`continuare` / `nou`);
 - `title`;
 - `summary` (2–3 propoziții);
 - `usefulness` (o propoziție concretă);

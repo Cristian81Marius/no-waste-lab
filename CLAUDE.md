@@ -22,7 +22,7 @@ Toate rulările folosesc Opus 5.5 cu efort medium. Efort mai mare doar pentru un
 
 Colecții:
 - `config/main`: plan, reset_day (0 = duminică), reset_time, tz, burn_days, paused, usage_credits, manual_usage {pct, ts}.
-- `ideas/{id}`: title, summary, usefulness, category, effort, sessions_estimate, tools, access_needed, first_milestone, why, status, source (`agent` / `tu`), feedback, feedback_ts, decided_ts, project_slug, plan_url, milestones_total, milestones_done, progress_pct, week, ts.
+- `ideas/{id}`: track (`continuare` = continuă un proiect existent al utilizatorului sau unul început aici / `nou` = proiect nou), title, summary, usefulness, category, effort, sessions_estimate, tools, access_needed, first_milestone, why, status, source (`agent` / `tu`), feedback, feedback_ts, decided_ts, project_slug, plan_url, milestones_total, milestones_done, progress_pct, week, ts.
 - `prefs/{id}`: text, kind (`vreau` / `evit`), active (bifa „ține cont”), ts.
 - `runs/{id}`: agent, status, summary, ts și, când rularea ține de un proiect, `idea_id`.
 - `projects/{idea_id}` – **pagina proiectului** din panou (același id ca ideea). O creează Analistul, o țin la zi Constructorul și Revizorul. Câmpuri:
