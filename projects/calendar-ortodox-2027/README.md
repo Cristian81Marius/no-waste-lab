@@ -36,15 +36,16 @@ Sărbătorile și posturile se calculează din data Paștelui. Testele verifică
 
 Dezlegările urmează rânduielile BOR. Testele (`test_regim.py`) le compară cu listele publicate:
 - **2026:** toate cele 14 zile cu pește din Postul Crăciunului se potrivesc.
-- **2027, după calendar-ortodox365.ro:** se potrivesc zilele cu pește și cu vin și untdelemn din Postul Crăciunului, Postul Mare și Postul Adormirii, harții și postul de miercuri și vineri din ianuarie–martie și iulie.
+- **2027, după calendar-ortodox365.ro:** cu excepțiile de mai jos, se potrivesc zilele cu pește și cu vin și untdelemn din Postul Crăciunului, Postul Mare și Postul Adormirii, harții și postul de miercuri și vineri din ianuarie–martie și iulie.
 - **Calendarul BOR din 2021,** anul „geamăn” cu 2027 (Paștele tot pe 2 mai, aceleași zile ale săptămânii): se potrivesc iunie, august, septembrie, 27 octombrie și 23 aprilie.
 
 Unde sursele nu se potrivesc, am urmat calendarul BOR din 2021, iar unde nici el nu lămurește, varianta mai prudentă:
-- **Postul Sfinților Apostoli 2027 începe pe 28 iunie și ține o zi.** Așa a fost și în 2021, cu aceeași dată a Paștelui. Două site-uri care îl dau 22–28 iunie greșesc. Săptămâna 21–26 iunie e harți, ca în 2021.
+- **Postul Sfinților Apostoli 2027 începe pe 28 iunie și ține o zi.** Așa a fost și în 2021, cu aceeași dată a Paștelui. Două site-uri care îl dau 22–28 iunie greșesc. Săptămâna 21–26 iunie e harți: calendarul BOR 2025 scrie „(Harți)” la miercurea și vinerea de după Rusalii.
 - **28 iunie (luni) și 30 iunie (miercuri):** post, fără dezlegare, ca în 2021.
 - **23 aprilie (Sf. Gheorghe, în Postul Mare), 29 august și 14 septembrie:** dezlegare la vin și untdelemn, ca în 2021. Un site dă „post negru” pentru 29 august și 14 septembrie.
 - **1 octombrie (Acoperământul, vineri):** pește. Calendarul BOR 2025 dă pește, cel din 2021 doar vin și untdelemn. Aici am ales varianta mai nouă, nu pe cea mai prudentă.
-- **2 decembrie (joi):** pește, ca în calendar-ortodox365.ro și în BOR 2025. calendar-romanesc.ro nu îl are.
+- **2 decembrie (joi):** pește. BOR 2021 dădea vin și untdelemn; din 2025 e pește (Sf. Paisie și Cleopa de la Sihăstria, canonizați în 2024), ca în calendar-ortodox365.ro.
+- **3 decembrie (vineri):** post. BOR 2021 dădea vin și untdelemn; am păstrat varianta mai prudentă.
 - **Sărbătorile care cad miercurea sau vinerea** primesc pește doar unde e verificat: Întâmpinarea, Nașterea Sf. Ioan, Sf. Petru și Pavel, Schimbarea la Față, Adormirea, Nașterea Maicii Domnului, Acoperământul, Intrarea în Biserică. Celelalte rămân zile de post.
 
 Pentru o zi anume, calendarul parohiei sau aplicația „Calendarul Ortodox” a Patriarhiei au ultimul cuvânt.

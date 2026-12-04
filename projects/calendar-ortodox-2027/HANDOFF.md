@@ -1,15 +1,18 @@
 # HANDOFF – calendarul ortodox 2027
 
-Făcut (toate etapele, în review): `generator.py` + `regim.py` scriu `calendar-ortodox-2027.ics` (180 de evenimente); `python3 test_calendar.py` trece; README cu importul și cu diferențele dintre surse.
+Gata: toate cele 3 etape sunt închise după două runde de review (vezi `review.md`). `generator.py` și `regim.py` scriu `calendar-ortodox-2027.ics` (182 de evenimente), iar `python3 test_calendar.py` trece.
 
-Următorul pas: revizorul verifică etapele 1–3 față de `plan.md`. Dacă e ok, proiectul trece la utilizator (`in_review`).
+Următorul pas: niciunul. Proiectul e la utilizator (`in_review`), care importă fișierul și îl trece în `gata`.
 
-Context minim:
-- Paștele se calculează (Meeus, iulian + 13 zile); testat pe 2024–2028.
-- În 2027 Postul Sfinților Apostoli ține o singură zi (28.06), după regula BOR. Două site-uri dau 22–28.06; e notat în README.
-- Când sursele nu se potrivesc, se alege varianta mai prudentă (post).
+Dacă se cere o continuare:
+- alt an: `python3 generator.py 2028`, apoi compari dezlegările din Postul Crăciunului cu calendarul publicat;
+- varianta pentru comunitatea Emaus (evenimentele ei) sau toți sfinții zilei (în afara scopului acum).
+
+Context:
+- Regula pentru dezlegări: urmăm calendarul BOR din 2021 (an geamăn cu 2027), apoi pe cel mai nou (2025); unde sursele nu lămuresc, varianta mai prudentă.
+- Postul Sfinților Apostoli 2027 ține doar 28.06, confirmat de BOR 2021.
 
 Capcane:
-- Evenimentele de toată ziua au `DTEND` exclusiv (ziua de după).
-- Fără emoji în titluri; „†” (cruce roșie) e în regulă.
-- borv.ro/calendar-2026.pdf e al Bisericii Ruse (stil vechi): **nu** îl folosi pentru BOR.
+- `DTSTAMP` trebuie să fie DATE-TIME UTC, altfel unele aplicații refuză fișierul.
+- borv.ro/calendar-2026.pdf e al Bisericii Ruse (stil vechi): **nu** îl folosi.
+- Cele 3 fișiere `.pyc` urmărite în git au rămas, pentru că ștergerea lor a fost refuzată de permisiuni. Sunt inofensive.
