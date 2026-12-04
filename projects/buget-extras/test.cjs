@@ -1,0 +1,71 @@
+// Testele paginii „Bugetul lunii”, pe extrase FICTIVE. Rulează: node test.cjs  (după python3 gen_date_test.py)
+const { chromium } = require("playwright");
+const path = require("path");
+const fs = require("fs");
+
+const AICI = __dirname;
+const PAGINA = "file://" + path.join(AICI, "index.html");
+const ASTEPTAT = JSON.parse(fs.readFileSync(path.join(AICI, "date_test", "asteptat.json"), "utf8"));
+const erori = [];
+
+function compara(ce, avem, vrem) {
+  const chei = new Set([...Object.keys(avem), ...Object.keys(vrem)]);
+  for (const k of chei) {
+    if (Math.abs((avem[k] ?? 0) - (vrem[k] ?? 0)) > 0.005) erori.push(`${ce} / ${k}: pagina ${avem[k]}, așteptat ${vrem[k]}`);
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  for (const [fisier, luni] of Object.entries(ASTEPTAT.fisiere)) {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const pageErr = [];
+    page.on("pageerror", e => pageErr.push(String(e)));
+    await page.goto(PAGINA);
+    await page.waitForSelector("#rezultat[data-ready='1']");          // exemplul s-a încărcat
+    await page.evaluate(() => document.fonts.ready);
+    const cereri = [];
+    page.on("request", r => { if (!/^(file|data|blob):/.test(r.url())) cereri.push(r.url()); });
+
+    await page.setInputFiles("#fisier", path.join(AICI, "date_test", fisier));
+    if (fisier === "necunoscut.csv") {
+      await page.waitForSelector("#mapare-band:not([hidden])");
+      await page.selectOption("#col-data", "1");
+      await page.selectOption("#col-desc", "2");
+      await page.selectOption("#col-suma", "3");
+      await page.click("#aplica");
+    }
+    await page.waitForFunction(() => document.getElementById("rezultat").dataset.ready === "1" && document.getElementById("sursa").textContent.includes(".csv"));
+    for (const [luna, vrem] of Object.entries(luni)) {
+      await page.selectOption("#luna", luna);
+      await page.waitForFunction(l => document.getElementById("rezultat").dataset.luna === l, luna);
+      const avem = JSON.parse(await page.getAttribute("#totaluri", "data-json"));
+      compara(`${fisier} ${luna}`, avem, vrem);
+      // Bara cea mai lungă e categoria cu cele mai mari cheltuieli
+      const prima = await page.textContent("#bare .n");
+      const maxCat = Object.entries(vrem).filter(([c, v]) => v < 0 && c !== "Transferuri").sort((a, b) => a[1] - b[1])[0][0];
+      if (prima !== maxCat) erori.push(`${fisier} ${luna}: prima bară e „${prima}”, trebuia „${maxCat}”`);
+    }
+    if (cereri.length) erori.push(`${fisier}: cereri în rețea după încărcare: ${cereri.join(", ")}`);
+    if (pageErr.length) erori.push(`${fisier}: erori în pagină: ${pageErr.join("; ")}`);
+    await page.close();
+  }
+
+  // Lățimea de telefon: fără scroll orizontal; captură pentru ochi
+  const tel = await browser.newPage({ viewport: { width: 375, height: 800 } });
+  await tel.goto(PAGINA);
+  await tel.waitForSelector("#rezultat[data-ready='1']");
+  const lat = await tel.evaluate(() => document.documentElement.scrollWidth);
+  if (lat > 375) erori.push(`la 375 px pagina are ${lat} px lățime (scroll orizontal)`);
+  if (process.argv.includes("--capturi")) {
+    await tel.screenshot({ path: path.join(AICI, "captura-375.png"), fullPage: false });
+    const lap = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await lap.goto(PAGINA);
+    await lap.waitForSelector("#rezultat[data-ready='1']");
+    await lap.screenshot({ path: path.join(AICI, "captura-1280.png") });
+  }
+  await browser.close();
+
+  if (erori.length) { console.log(erori.map(e => "EȘUAT: " + e).join("\n")); process.exit(1); }
+  console.log(`OK: ${Object.keys(ASTEPTAT.fisiere).length} formate × 2 luni, totaluri corecte, fără cereri în rețea, fără scroll la 375 px.`);
+})();

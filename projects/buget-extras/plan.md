@@ -1,9 +1,9 @@
 # Plan – buget din extras
 
-## [ ] Etapa 1 – Pagina care citește CSV-ul și arată totalurile pe categorii
+## [x] Etapa 1 – Pagina care citește CSV-ul și arată totalurile pe categorii
 **Livrabil:** `index.html` publicat ca artefact. Încarci un CSV, pagina recunoaște coloanele (sau le alegi tu) și arată totalurile lunii pe categorii, plus lista tranzacțiilor.
 **Criterii de acceptare:**
-- `node test.mjs` (Playwright) trece: pentru fiecare CSV fictiv din `date_test/`, totalurile pe categorii de pe pagină sunt egale cu cele din `date_test/asteptat.json`;
+- `node test.cjs` (Playwright) trece (*modificat la execuție: `.cjs` în loc de `.mjs`, ca `require("playwright")` să meargă din orice director*): pentru fiecare CSV fictiv din `date_test/`, totalurile pe categorii de pe pagină sunt egale cu cele din `date_test/asteptat.json`;
 - un CSV cu antet necunoscut se poate folosi după ce alegi coloanele;
 - pagina nu face nicio cerere în rețea după ce s-a încărcat (testul ascultă cererile);
 - arată bine la 375 px lățime (captură de ecran).

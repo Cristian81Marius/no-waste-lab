@@ -1,0 +1,115 @@
+{
+ "abonamente": [
+  "NETFLIX.COM AMSTERDAM",
+  "SPOTIFY P2A3B4C5",
+  "GOOGLE *YouTubePremium"
+ ],
+ "fisiere": {
+  "revolut.csv": {
+   "2026-10": {
+    "Transport": -850.77,
+    "Venituri": 7500.0,
+    "Utilități": -1631.08,
+    "Restaurante și livrări": -191.77,
+    "Altele": -29.76,
+    "Cumpărături": -1073.67,
+    "Abonamente": -118.97,
+    "Sănătate": -418.2,
+    "Alimente": -205.54,
+    "Transferuri": -1000.0
+   },
+   "2026-11": {
+    "Transport": -939.5,
+    "Sănătate": -127.72,
+    "Venituri": 7500.0,
+    "Alimente": -1051.93,
+    "Altele": -18.43,
+    "Numerar": -714.22,
+    "Cumpărături": -1874.26,
+    "Abonamente": -118.97,
+    "Utilități": -365.04,
+    "Transferuri": -1000.0,
+    "Restaurante și livrări": -104.29
+   }
+  },
+  "banca_ro.csv": {
+   "2026-10": {
+    "Venituri": 7500.0,
+    "Numerar": -274.36,
+    "Alimente": -104.71,
+    "Sănătate": -511.34,
+    "Abonamente": -118.97,
+    "Restaurante și livrări": -433.18,
+    "Transport": -540.92,
+    "Cumpărături": -1940.93,
+    "Transferuri": -1000.0,
+    "Utilități": -622.56,
+    "Altele": -22.5
+   },
+   "2026-11": {
+    "Venituri": 7500.0,
+    "Alimente": -1436.77,
+    "Numerar": -595.05,
+    "Transport": -1299.32,
+    "Abonamente": -118.97,
+    "Cumpărături": -1005.59,
+    "Restaurante și livrări": -203.99,
+    "Transferuri": -1000.0,
+    "Altele": -86.78
+   }
+  },
+  "ghilimele.csv": {
+   "2026-10": {
+    "Venituri": 7500.0,
+    "Cumpărături": -2500.55,
+    "Alimente": -527.54,
+    "Abonamente": -118.97,
+    "Restaurante și livrări": -294.26,
+    "Sănătate": -125.22,
+    "Utilități": -839.46,
+    "Transport": -440.35,
+    "Transferuri": -1000.0,
+    "Numerar": -308.67
+   },
+   "2026-11": {
+    "Transport": -803.06,
+    "Sănătate": -283.93,
+    "Venituri": 7500.0,
+    "Cumpărături": -784.9,
+    "Abonamente": -118.97,
+    "Alimente": -817.69,
+    "Restaurante și livrări": -105.23,
+    "Transferuri": -1000.0,
+    "Numerar": -618.14,
+    "Utilități": -550.75,
+    "Altele": -39.78
+   }
+  },
+  "necunoscut.csv": {
+   "2026-10": {
+    "Alimente": -523.59,
+    "Venituri": 7500.0,
+    "Utilități": -725.47,
+    "Transport": -1283.66,
+    "Abonamente": -118.97,
+    "Altele": -100.92,
+    "Sănătate": -42.04,
+    "Restaurante și livrări": -167.55,
+    "Transferuri": -1000.0,
+    "Cumpărături": -133.08
+   },
+   "2026-11": {
+    "Transport": -1284.54,
+    "Venituri": 7500.0,
+    "Alimente": -770.45,
+    "Restaurante și livrări": -99.6,
+    "Sănătate": -140.92,
+    "Altele": -33.89,
+    "Abonamente": -118.97,
+    "Utilități": -648.16,
+    "Transferuri": -1000.0,
+    "Numerar": -516.61
+   }
+  }
+ }
+}

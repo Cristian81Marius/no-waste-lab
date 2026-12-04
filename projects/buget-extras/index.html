@@ -1,0 +1,307 @@
+<title>Bugetul lunii</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool for one household, read once a month
+   IDEA an engineering datasheet for the month: one strip with the title, then exact panels on one baseline
+   PICTURE the spending bars by category, full height of the first screen, largest first, values in their own column
+   COLOUR white ground, black ink, cobalt #1240e0 strip and bars, pale #eef2ff panels; night #0a0d18
+   TYPE Space Grotesk 600 for title and figures + Inter for text
+   LAYOUT laptop: strip on top, bars left (2/3) and key figures right (1/3), transactions below; phone: strip, bars, figures, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--muted:light-dark(#4b5263,#a3abc0);--cobalt:light-dark(#1240e0,#5b7dff);--on:#ffffff;--pale:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbee,#262e4a);--warn:light-dark(#b42318,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:var(--cobalt);color:var(--on);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font:600 clamp(32px,5vw,48px)/1.05 "Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;margin:0}
+.strip p{margin:6px 0 0;max-width:52ch;opacity:.92}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:600 16px Inter,sans-serif;background:var(--on);color:#0b0d12;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;min-height:44px}
+.btn:hover{background:#dfe6ff}
+.btn:focus-visible,select:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.strip select{border-color:transparent}
+#drop.over{outline:3px dashed var(--on);outline-offset:6px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.finding{font:600 clamp(22px,3vw,30px)/1.15 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.bars{display:grid;gap:10px}
+.bars .row{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr) 6.5em 3em;gap:14px;align-items:center}
+.bars .n{font-weight:500}
+.bars .track{height:22px;background:var(--pale);border-radius:3px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:var(--cobalt);border-radius:3px}
+.bars .v{font:600 16px "Space Grotesk",Inter,sans-serif;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.bars .p{color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.panel{background:var(--pale);border:1px solid var(--line);border-radius:8px;padding:18px}
+.panel h3{font:600 15px Inter,sans-serif;margin:0 0 12px;color:var(--muted)}
+.fig{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.fig:last-child{border-bottom:0}
+.fig b{font:600 22px "Space Grotesk",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top{list-style:none;margin:0;padding:0}
+.top li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.top li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stackcol{display:grid;gap:16px}
+.note{font-size:14px;color:var(--muted)}
+.tag{display:inline-block;background:#ffd23f;color:#0b0d12;font-weight:600;font-size:13px;border-radius:4px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+#mapare{border:2px solid var(--cobalt)}
+#mapare .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;margin:12px 0}
+#mapare label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.err{color:var(--warn);font-weight:600}
+h2{font:600 22px "Space Grotesk",Inter,sans-serif;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:14px}
+td.s{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.plus{color:light-dark(#067647,#6ee7a8)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bars .row{grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px}.bars .track{grid-column:1/-1;grid-row:2}.bars .p{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px}}
+</style>
+
+<header class="band strip">
+  <div class="wrap">
+    <div>
+      <h1>Bugetul lunii</h1>
+      <p>Încarcă extrasul de cont (CSV) și vezi unde s-au dus banii. Fișierul se citește doar în browserul tău; nu se trimite nicăieri.</p>
+    </div>
+    <div class="ctrl" id="drop">
+      <label class="btn" for="fisier">Alege extrasul CSV</label>
+      <input type="file" id="fisier" accept=".csv,text/csv,text/plain" hidden>
+      <select id="luna" aria-label="Luna"></select>
+    </div>
+  </div>
+</header>
+
+<main id="rezultat">
+  <section class="band" id="mapare-band" hidden>
+    <div class="wrap panel" id="mapare">
+      <h2>Alege coloanele</h2>
+      <p class="note" id="mapare-msg">Nu am recunoscut antetul fișierului. Spune-mi care coloană e data, care e descrierea și care e suma (cu minus la plăți).</p>
+      <div class="row">
+        <label>Data <select id="col-data"></select></label>
+        <label>Descrierea <select id="col-desc"></select></label>
+        <label>Suma <select id="col-suma"></select></label>
+      </div>
+      <button class="btn" id="aplica" style="background:var(--cobalt);color:var(--on)">Folosește aceste coloane</button>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap grid">
+      <div>
+        <p class="finding" id="titlu-luna">…</p>
+        <p class="sub" id="sursa"></p>
+        <div class="bars" id="bare"></div>
+      </div>
+      <div class="stackcol">
+        <div class="panel" id="cifre"></div>
+        <div class="panel"><h3>Unde ai cheltuit cel mai mult</h3><ul class="top" id="top"></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>Tranzacțiile lunii</h2>
+      <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Descriere</th><th>Categorie</th><th style="text-align:right">Suma (lei)</th></tr></thead><tbody id="lista"></tbody></table></div>
+      <p class="note">Cheltuielile nu includ transferurile între conturile tale. Categoriile se aleg după numele comerciantului; ce nu recunosc ajunge la „Altele”.</p>
+    </div>
+  </section>
+  <div id="totaluri" hidden></div>
+</main>
+
+<script>
+{
+const EXEMPLU = `Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+CARD_PAYMENT,Current,2026-11-01 09:00:00,2026-11-01 09:00:00,SALARIU NOIEMBRIE EXEMPLU SRL,6800.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-02 18:10:00,2026-11-02 18:10:00,KAUFLAND BUCURESTI 1234,-312.40,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-03 08:05:00,2026-11-03 08:05:00,STB ABONAMENT CARD,-80.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-04 12:30:00,2026-11-04 12:30:00,ENEL ENERGIE MUNTENIA,-184.20,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-05 20:15:00,2026-11-05 20:15:00,Glovo*Order 88172,-68.50,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-07 10:00:00,2026-11-07 10:00:00,NETFLIX.COM AMSTERDAM,-59.99,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-08 17:40:00,2026-11-08 17:40:00,OMV 4021 PIPERA,-265.10,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-09 11:20:00,2026-11-09 11:20:00,LIDL DISCOUNT SRL 0087,-146.75,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-10 19:00:00,2026-11-10 19:00:00,EMAG.RO MARKETPLACE,-429.99,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-12 07:30:00,2026-11-12 07:30:00,SPOTIFY P2A3B4C5,-25.99,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-14 13:10:00,2026-11-14 13:10:00,FARMACIA CATENA 455,-87.30,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-15 09:00:00,2026-11-15 09:00:00,TRANSFER CATRE CONT ECONOMII,-1000.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-16 18:30:00,2026-11-16 18:30:00,MEGA IMAGE 0412 BUCURESTI,-54.20,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-18 16:00:00,2026-11-18 16:00:00,ENGIE ROMANIA GAZ,-211.40,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-20 14:45:00,2026-11-20 14:45:00,ATM BCR RETRAGERE NUMERAR,-200.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-22 12:00:00,2026-11-22 12:00:00,KAUFLAND BUCURESTI 1234,-268.90,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-24 21:10:00,2026-11-24 21:10:00,TAZZ BY EMAG,-92.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-26 10:30:00,2026-11-26 10:30:00,DEDEMAN BUCURESTI,-156.80,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-11-28 15:20:00,2026-11-28 15:20:00,PAPETARIA ION SRL,-23.50,0,RON,COMPLETED,0`;
+
+// Categoriile, în ordinea în care se verifică (prima potrivire câștigă). Cuvintele se caută la început de cuvânt.
+const REGULI = [
+  ["Transferuri", ["transfer catre", "transfer intre conturi", "cont economii", "economisire"]],
+  ["Restaurante și livrări", ["glovo", "tazz", "bolt food", "foodpanda", "mcdonald", "kfc", "burger", "pizza", "restaurant", "starbucks", "5 to go", "salad box", "cafenea", "bistro"]],
+  ["Abonamente", ["netflix", "spotify", "youtube", "disney", "hbo", "max com", "voyo", "prime video", "amazon prime", "apple com bill", "icloud", "microsoft", "adobe", "openai", "chatgpt", "anthropic", "claude ai"]],
+  ["Alimente", ["kaufland", "lidl", "mega image", "carrefour", "auchan", "penny", "profi", "la doi pasi", "selgros", "metro cash", "cora", "annabella", "freshful", "sezamo"]],
+  ["Transport", ["omv", "petrom", "mol ", "rompetrol", "lukoil", "socar", "gazprom", "bolt", "uber", "stb", "metrorex", "cfr", "parcare", "rovinieta", "taxi"]],
+  ["Utilități", ["enel", "engie", "electrica", "hidroelectrica", "eon", "e on", "ppc", "apa nova", "digi", "rcs", "orange", "vodafone", "telekom", "intretinere", "asociatia de proprietari"]],
+  ["Sănătate", ["farmacia", "catena", "dona", "help net", "sensiblu", "dr max", "regina maria", "medlife", "sanador", "synevo", "clinica"]],
+  ["Cumpărături", ["emag", "altex", "flanco", "dedeman", "ikea", "decathlon", "h m", "zara", "pepco", "jysk", "leroy merlin", "hornbach", "temu", "shein", "aliexpress", "fashion days", "about you", "elefant", "libris", "carturesti"]],
+  ["Numerar", ["atm", "retragere", "numerar"]],
+];
+const ANTET = {
+  data: ["data tranzactie", "data operatiunii", "data operatiei", "completed date", "started date", "data inregistrarii", "booking date", "date", "data"],
+  desc: ["descriere", "detalii tranzactie", "detalii", "description", "explicatie", "beneficiar", "merchant", "comerciant"],
+  suma: ["suma", "amount", "valoare", "sum"],
+  debit: ["debit"], credit: ["credit"],
+};
+const LUNI = ["ianuarie","februarie","martie","aprilie","mai","iunie","iulie","august","septembrie","octombrie","noiembrie","decembrie"];
+const $ = id => document.getElementById(id);
+const norm = s => " " + String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lei = x => new Intl.NumberFormat("ro-RO", {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(x);
+const leiRot = x => new Intl.NumberFormat("ro-RO", {maximumFractionDigits: 0}).format(x);
+
+function parseCSV(text) {
+  const linii = text.replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim() !== "").slice(0, 20);
+  const numara = c => linii.reduce((a, l) => a + (l.split(c).length - 1), 0);
+  const sep = [";", ",", "\t"].sort((a, b) => numara(b) - numara(a))[0];
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.replace(/^﻿/, "").trim())).filter(r => r.some(c => c !== ""));
+}
+function gaseste(antet, chei) {
+  const n = antet.map(norm);
+  for (const k of chei) { const i = n.findIndex(h => h.trim() === k); if (i >= 0) return i; }
+  for (const k of chei) { const i = n.findIndex(h => h.includes(" " + k + " ")); if (i >= 0) return i; }
+  return -1;
+}
+function detecteaza(rows) {
+  for (let r = 0; r < Math.min(rows.length, 15); r++) {
+    const h = rows[r];
+    const m = {data: gaseste(h, ANTET.data), desc: gaseste(h, ANTET.desc), suma: gaseste(h, ANTET.suma), debit: gaseste(h, ANTET.debit), credit: gaseste(h, ANTET.credit)};
+    if (m.data >= 0 && m.desc >= 0 && (m.suma >= 0 || (m.debit >= 0 && m.credit >= 0))) return {...m, start: r + 1};
+  }
+  return null;
+}
+function suma(s) {
+  let t = String(s ?? "").replace(/\s|lei|ron/gi, "").replace(/[^0-9,.\-−]/g, "").replace("−", "-");
+  if (!t || t === "-") return null;
+  const v = t.lastIndexOf(","), p = t.lastIndexOf(".");
+  if (v >= 0 && p >= 0) t = v > p ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  else if (v >= 0) t = /,\d{1,2}$/.test(t) ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t) && (t.match(/\./g) || []).length > 1) t = t.replace(/\./g, "");
+  const x = parseFloat(t);
+  return Number.isFinite(x) ? x : null;
+}
+function zi(s) {
+  const t = String(s ?? "").trim(); let m;
+  if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  if ((m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/))) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return null;
+}
+function categorie(desc, s) {
+  if (s > 0) return "Venituri";
+  const n = norm(desc);
+  for (const [cat, chei] of REGULI) if (chei.some(k => n.includes(" " + k.trim() + (k.endsWith(" ") ? " " : "")))) return cat;
+  return "Altele";
+}
+function tranzactii(rows, m) {
+  const out = [];
+  for (const r of rows.slice(m.start)) {
+    const d = zi(r[m.data]);
+    let s = m.suma >= 0 ? suma(r[m.suma]) : null;
+    if (m.suma < 0) { const de = suma(r[m.debit]), cr = suma(r[m.credit]); s = cr ? Math.abs(cr) : de ? -Math.abs(de) : null; }
+    if (!d || s === null || s === 0) continue;
+    const desc = r[m.desc] || "";
+    out.push({d, desc, s, cat: categorie(desc, s)});
+  }
+  return out;
+}
+
+let TX = [], SURSA = "", RANDURI = [];
+function arata(luna) {
+  const tx = TX.filter(t => t.d.startsWith(luna));
+  const tot = {};
+  for (const t of tx) tot[t.cat] = Math.round(((tot[t.cat] || 0) + t.s) * 100) / 100;
+  $("totaluri").dataset.json = JSON.stringify(tot);
+  const ch = Object.entries(tot).filter(([c, v]) => v < 0 && c !== "Transferuri").map(([c, v]) => [c, -v]).sort((a, b) => b[1] - a[1]);
+  const total = ch.reduce((a, [, v]) => a + v, 0), ven = tot["Venituri"] || 0, tr = -(tot["Transferuri"] || 0);
+  const [an, ln] = luna.split("-");
+  $("titlu-luna").textContent = ch.length ? `În ${LUNI[+ln - 1]} ${an} ai cheltuit ${leiRot(total)} lei; cel mai mult pe ${ch[0][0].toLowerCase()}.` : `În ${LUNI[+ln - 1]} ${an} nu am găsit cheltuieli.`;
+  $("sursa").innerHTML = esc(SURSA);
+  const max = ch.length ? ch[0][1] : 1;
+  $("bare").innerHTML = ch.map(([c, v]) => `<div class="row"><span class="n">${esc(c)}</span><div class="track"><i style="width:${(100 * v / max).toFixed(1)}%"></i></div><span class="v">${lei(v)}</span><span class="p">${Math.round(100 * v / total)}%</span></div>`).join("");
+  $("cifre").innerHTML = `<h3>${esc(LUNI[+ln - 1])} ${esc(an)}, în lei</h3>
+    <div class="fig"><span>Cheltuieli</span><b>${lei(total)}</b></div>
+    <div class="fig"><span>Venituri</span><b class="plus">${lei(ven)}</b></div>
+    <div class="fig"><span>Rămas după cheltuieli</span><b>${lei(ven - total)}</b></div>
+    ${tr ? `<div class="fig"><span>Mutat în alte conturi</span><b>${lei(tr)}</b></div>` : ""}`;
+  const pe = {};
+  const curata = d => d.replace(/^(plat[aă] la comerciant|plat[aă] card|cump[aă]rare pos|pos)\s+/i, "").replace(/\s*[\d*#\/,.]+.*$/, "").trim() || d;
+  for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") { const k = curata(t.desc); pe[k] = (pe[k] || 0) - t.s; }
+  $("top").innerHTML = Object.entries(pe).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<li><span>${esc(k)}</span><span>${lei(v)}</span></li>`).join("") || "<li>Nimic de arătat.</li>";
+  $("lista").innerHTML = tx.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(t => `<tr><td class="d" data-l="Data">${t.d.slice(8)}.${t.d.slice(5, 7)}</td><td data-l="Descriere">${esc(t.desc)}</td><td data-l="Categorie">${esc(t.cat)}</td><td class="s${t.s > 0 ? " plus" : ""}" data-l="Suma">${lei(t.s)}</td></tr>`).join("");
+  $("rezultat").dataset.luna = luna;
+  $("rezultat").dataset.ready = "1";
+}
+function incarca(text, nume) {
+  $("rezultat").dataset.ready = "";
+  RANDURI = parseCSV(text);
+  const m = detecteaza(RANDURI);
+  if (!m) return cereMapare(nume);
+  $("mapare-band").hidden = true;
+  porneste(tranzactii(RANDURI, m), nume);
+}
+function porneste(tx, nume) {
+  if (!tx.length) { $("mapare-band").hidden = false; $("mapare-msg").innerHTML = '<span class="err">Nu am găsit nicio tranzacție cu dată și sumă.</span> Verifică alegerea coloanelor.'; return; }
+  TX = tx;
+  SURSA = nume ? `Din fișierul ${nume}: ${tx.length} tranzacții.` : "";
+  const luni = [...new Set(tx.map(t => t.d.slice(0, 7)))].sort().reverse();
+  $("luna").innerHTML = luni.map(l => `<option value="${l}">${LUNI[+l.slice(5) - 1]} ${l.slice(0, 4)}</option>`).join("");
+  arata(luni[0]);
+}
+function cereMapare(nume) {
+  const h = RANDURI[0] || [], ex = RANDURI[1] || [];
+  const opt = h.map((c, i) => `<option value="${i}">Coloana ${i + 1}: ${esc(c)}${ex[i] ? " (ex. " + esc(ex[i].slice(0, 24)) + ")" : ""}</option>`).join("");
+  for (const id of ["col-data", "col-desc", "col-suma"]) $(id).innerHTML = opt;
+  $("col-desc").value = Math.min(1, h.length - 1); $("col-suma").value = h.length - 1;
+  $("mapare-band").hidden = false;
+  SURSA = nume ? `Din fișierul ${nume}.` : "";
+  $("mapare-band").scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("aplica").addEventListener("click", () => {
+  const m = {data: +$("col-data").value, desc: +$("col-desc").value, suma: +$("col-suma").value, debit: -1, credit: -1};
+  const prima = RANDURI[0] || [];
+  m.start = zi(prima[m.data]) ? 0 : 1;
+  porneste(tranzactii(RANDURI, m), SURSA.replace(/^Din fișierul |\.$/g, ""));
+  if (TX.length) $("mapare-band").hidden = true;
+});
+async function citeste(file) {
+  const buf = await file.arrayBuffer();
+  let text;
+  try { text = new TextDecoder("utf-8", {fatal: true}).decode(buf); } catch { text = new TextDecoder("windows-1250").decode(buf); }
+  incarca(text, file.name);
+}
+$("fisier").addEventListener("change", e => { const f = e.target.files[0]; if (f) citeste(f); });
+$("luna").addEventListener("change", e => arata(e.target.value));
+const drop = document.body;
+drop.addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+drop.addEventListener("dragleave", () => $("drop").classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) citeste(f); });
+
+incarca(EXEMPLU, "");
+SURSA = "Exemplu cu date fictive. Încarcă extrasul tău ca să vezi cifrele tale.";
+$("sursa").innerHTML = esc(SURSA) + '<span class="tag">Exemplu</span>';
+}
+</script>
