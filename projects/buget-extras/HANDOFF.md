@@ -1,6 +1,6 @@
 # HANDOFF – buget din extras
 
-Făcut: etapele 1, 2 și 3 (în review).
+Făcut: etapele 1, 2, 3 și 5 (în review); etapa 4 (PDF) e sărită până vine un extras exemplu.
 - `index.html` e publicat ca artefact: https://claude.ai/artifact/8dUV9QoJpv6SwadAprqv2V (privat).
 - Pagina se deschide cu un exemplu fictiv, marcat „Exemplu”. Pentru un CSV încărcat, recunoaște antetul (sau îți cere coloanele), apoi arată barele pe categorii, cifrele lunii, comercianții principali și lista de tranzacții.
 - `python3 gen_date_test.py && node test.cjs --capturi` trece pe 4 formate fictive (Revolut, bancă RO cu debit/credit și Windows-1250, cu ghilimele, antet necunoscut) × 2 luni. Testul verifică și că nu există cereri în rețea și că la 375 px nu apare scroll orizontal.
@@ -17,9 +17,9 @@ Făcut: etapele 1, 2 și 3 (în review).
   - exportul e un text CSV cu buton „Copiază”;
   - testul verifică: corectura, memoria după reîncărcare, exportul și funcționarea fără stocare.
 
-Următorul pas:
-- etapa 4 (PDF) e opțională și se sare până dă utilizatorul un extras exemplu;
-- etapa 5: README cu descărcarea CSV-ului din aplicațiile băncilor, cu pașii verificați pe paginile băncilor.
+- Etapa 5: README (ce face, cum se folosește, cum scoți CSV-ul din bancă, regulile).
+
+Următorul pas: revizorul verifică etapele 1, 2, 3 și 5. Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
 
 Context:
 - Republicarea: același `file_path` (`projects/buget-extras/index.html`) cu unealta Artifact păstrează URL-ul.

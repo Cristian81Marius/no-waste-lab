@@ -21,10 +21,11 @@
 - după reîncărcarea paginii, regula se aplică din nou (test);
 - pagina merge și fără stocare în browser (de exemplu, în modul privat), doar fără memorie.
 
-## [ ] Etapa 4 (opțională) – Extrase PDF
+## [ ] Etapa 4 (opțională) – Extrase PDF — *sărită deocamdată: lipsește extrasul exemplu*
 **Livrabil:** citirea extrasului PDF de la banca ta, în browser (pdf.js).
 **Criterii de acceptare:** extrasul exemplu dat de tine dă aceleași totaluri ca varianta lui CSV. Se sare dacă nu există exemplu.
 
-## [ ] Etapa 5 – Predarea
+## [x] Etapa 5 – Predarea
 **Livrabil:** `README.md`: cum descarci CSV-ul din aplicația băncii (BT, BCR, ING, Revolut) și cum folosești pagina; linkul paginii în pagina proiectului.
 **Criterii de acceptare:** toate testele trec, iar pașii pentru bănci sunt verificați pe paginile de ajutor ale băncilor.
+*Modificat la execuție:* doar BCR George are pași oficiali clari (Extrase de cont → CSV). Pentru celelalte bănci, README-ul spune deschis că pașii nu sunt verificați și dă calea sigură: Excel → Salvează ca CSV.
