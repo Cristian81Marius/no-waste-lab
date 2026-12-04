@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+fise/
+date_reale*.json

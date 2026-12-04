@@ -1,0 +1,33 @@
+{
+  "sursa": "Date FICTIVE pentru teste. Aceeași structură ca exportul din Sheet; nimic real.",
+  "nume": {"ana": "Ana", "dan": "Dan"},
+  "text_mare": ["dan"],
+  "sesiuni": [
+    ["data","copil","bloc_id","zi","tip","corecte","total","pct","indicii","parere","minute","activ_min","predictie","nustiu","ajutor","tts","materie"],
+    ["2026-10-28","ana","a-adun","1","inteleg","5","10","0,5","0","ok","20","","","0","0","0","Matematică"],
+    ["2026-11-02","ana","a-eval-mate","1","evaluare","6","10","0,6","0","ok","15","","","0","0","0","Matematică"],
+    ["2026-11-03","ana","a-adun","2","exersez","9","10","0,9","0","ok","20","","","0","0","0","Matematică"],
+    ["2026-11-03","ana","","0","extra","8","10","0,8","0","","5","","","0","0","0","Amestecat"],
+    ["2026-11-05","ana","a-adun","3","test","0","0","","0","ok","10","","","0","0","0","Matematică"],
+    ["2026-11-06","ana","a-cit","1","inteleg","7","8","0,875","0","ok","25","","","0","0","0","Română"],
+    ["2026-11-06","ana","","0","extra","10","10","1","0","","4","","","0","0","0","Română"],
+    ["2026-11-10","ana","a-scad","1","inteleg","12","15","0,8","0","ok","30","","","0","0","0","Matematică"],
+    ["2026-11-10","dan","d-bani","1","inteleg","4","5","0,8","0","ok","15","","","0","0","0","Matematică"],
+    ["2026-12-01","ana","a-scad","2","exersez","10","10","1","0","ok","18","","","0","0","0","Matematică"]
+  ],
+  "blocuri": [
+    ["copil","ordine","bloc_id","parte","titlu","materie","zile","are_test","nr_q","lungime","stare","zi_progres","nota","zile_ramase","rand"],
+    ["ana","1","a-eval-mate","1","Evaluare: matematică","Matematică","1","FALSE","10","900","trecut","1","6","0","2"],
+    ["ana","2","a-adun","1","Adunarea cu trecere peste ordin","Matematică","3","TRUE","20","2000","trecut","3","9.5","0","3"],
+    ["ana","3","a-cit","1","Citesc o poveste scurtă","Română","2","FALSE","15","1500","trecut","2","","0","4"],
+    ["ana","4","a-scad","1","Scăderea cu împrumut","Matematică","3","TRUE","20","2000","activ","1","","2","5"],
+    ["ana","6","a-inm","1","Înmulțirea","Matematică","3","TRUE","20","2000","nou","0","","3","6"],
+    ["ana","5","a-eng","1","Engleză: culorile","Engleză","3","TRUE","20","2000","nou","0","","3","7"],
+    ["dan","1","d-bani","1","Bani și rest","Matematică","3","TRUE","20","2000","activ","1","","2","8"]
+  ],
+  "teste": [
+    ["id","data","copil","bloc_id","stare","nota","mesaj","decizie"],
+    ["t1","2026-11-05","ana","a-adun","corectat","9.5","","trece"],
+    ["t2","2026-11-10","dan","d-bani","trimis","","",""]
+  ]
+}

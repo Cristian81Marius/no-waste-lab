@@ -1,7 +1,8 @@
 # Plan – fișe de progres Pas cu Pas
 
-## [ ] Etapa 1 – Fișa unui cursant, din datele reale
+## [x] Etapa 1 – Fișa unui cursant, din datele reale
 **Livrabil:** `fisa.py` (citește un JSON cu datele exportate din Sheet și scrie HTML + PDF), `date_test.json` (fictiv) și prima fișă reală (Sefora, luna noiembrie 2026) în folderul agentului din Drive.
+*Modificat la execuție (4.12.2026):* programul a început pe 24 noiembrie, deci prima fișă acoperă 24 noiembrie – 4 decembrie 2026.
 **Criterii de acceptare:**
 - `python3 fisa.py date_test.json` produce un PDF de exact o pagină A4 (verificat cu `pdfinfo`);
 - pe fișa reală, 3 cifre (sesiuni, procent corecte la o materie, o notă la test) se potrivesc cu Sheet-ul;
