@@ -50,7 +50,27 @@ def _data(s):
     return date.fromisoformat(str(s)[:10])
 
 
-def calculeaza(date_json, copil, de, pana):
+def perioada_anterioara(de, pana):
+    """Luna calendaristică trecută, dacă [de, pana] e o lună întreagă; altfel perioada de aceeași lungime de dinainte."""
+    urm = pana + timedelta(days=1)
+    if de.day == 1 and urm.day == 1:
+        sf = de - timedelta(days=1)
+        return sf.replace(day=1), sf
+    n = (pana - de).days + 1
+    return de - timedelta(days=n), de - timedelta(days=1)
+
+
+def comparatie(proc_acum, proc_inainte):
+    """„mai bine” / „la fel” / „mai puțin”, după diferența în puncte procentuale (prag 5)."""
+    d = proc_acum - proc_inainte
+    if d >= 5:
+        return "mai bine"
+    if d <= -5:
+        return "mai puțin"
+    return "la fel"
+
+
+def calculeaza(date_json, copil, de, pana, cu_comparatie=True):
     """Toate cifrele fișei, într-un dicționar (testabil fără HTML)."""
     ses = [r for r in _randuri(date_json["sesiuni"]) if r["copil"] == copil and de <= _data(r["data"]) <= pana]
     blocuri = [r for r in _randuri(date_json["blocuri"]) if r["copil"] == copil]
@@ -109,6 +129,17 @@ def calculeaza(date_json, copil, de, pana):
         "activ": activ, "urmeaza": urmeaza,
         "text_mare": copil in date_json.get("text_mare", []),
     }
+    rezultat["are_comparatie"] = False
+    if cu_comparatie:
+        a, b = perioada_anterioara(de, pana)
+        inainte = {x["materie"]: x for x in calculeaza(date_json, copil, a, b, cu_comparatie=False)["materii"]}
+        for x in materii:
+            p = inainte.get(x["materie"])
+            if p and p["total"] >= 10 and x["total"] >= 10:
+                x["inainte"] = p["procent"]
+                x["comparatie"] = comparatie(x["procent"], p["procent"])
+                rezultat["are_comparatie"] = True
+        rezultat["perioada_anterioara"] = (a, b)
     rezultat["lucru_bun"] = _lucru_bun(rezultat)
     return rezultat
 
@@ -190,15 +221,26 @@ def html_fisa(r):
 
     if r["materii"]:
         if mare:
-            parti.append("<h2>Pe materii</h2><ul>" + "".join(
-                f"<li><b>{e(m['materie'])}</b>: {m['corecte']} corecte din {m['total']}</li>" for m in r["materii"]) + "</ul>")
+            def fraza(m):
+                s = f"<li><b>{e(m['materie'])}</b>: {m['corecte']} corecte din {m['total']}"
+                if m.get("comparatie") == "mai bine":
+                    s += ". Mai bine ca data trecută!"
+                return s + "</li>"
+            parti.append("<h2>Pe materii</h2><ul>" + "".join(fraza(m) for m in r["materii"]) + "</ul>")
         else:
-            randuri = "".join(
-                f"<tr><td>{e(m['materie'])}</td><td class='n'>{m['zile']}</td><td class='n'>{m['corecte']} din {m['total']}</td>"
-                f"<td class='n'>{m['procent']}%</td><td><div class='bara'><i style='width:{m['procent']}%'></i></div></td></tr>"
-                for m in r["materii"])
+            cmp = r["are_comparatie"]
+            semn = {"mai bine": "↑ mai bine", "la fel": "= la fel", "mai puțin": "↓ mai puțin"}
+
+            def rand(m):
+                s = (f"<tr><td>{e(m['materie'])}</td><td class='n'>{m['zile']}</td><td class='n'>{m['corecte']} din {m['total']}</td>"
+                     f"<td class='n'>{m['procent']}%</td><td><div class='bara'><i style='width:{m['procent']}%'></i></div></td>")
+                if cmp:
+                    s += (f"<td class='n muted'>{semn[m['comparatie']]} <span>({m['inainte']}%)</span></td>"
+                          if "comparatie" in m else "<td class='n muted'>–</td>")
+                return s + "</tr>"
+            cap = "<th class='n'>Față de data trecută</th>" if cmp else ""
             parti.append("<h2>Pe materii</h2><table><tr><th>Materia</th><th class='n'>Zile</th><th class='n'>Corecte</th>"
-                         f"<th class='n'>%</th><th></th></tr>{randuri}</table>")
+                         f"<th class='n'>%</th><th></th>{cap}</tr>{''.join(rand(m) for m in r['materii'])}</table>")
 
     gata = []
     if r["evaluari"]:

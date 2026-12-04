@@ -46,6 +46,25 @@ egal("Dan text mare", r2["text_mare"], True)
 egal("Dan lucru bun", r2["lucru_bun"], "Ai lucrat 1 zi. Fiecare zi contează.")
 egal("cursanți activi", fisa.cursanti_activi(dj, date(2026, 11, 1), date(2026, 11, 30)), ["ana", "dan"])
 
+# Comparația cu perioada anterioară
+egal("luna trecută", fisa.perioada_anterioara(date(2026, 11, 1), date(2026, 11, 30)), (date(2026, 10, 1), date(2026, 10, 31)))
+egal("perioadă de 11 zile", fisa.perioada_anterioara(date(2026, 11, 24), date(2026, 12, 4)), (date(2026, 11, 13), date(2026, 11, 23)))
+egal("comparație +34", fisa.comparatie(84, 50), "mai bine")
+egal("comparație +2", fisa.comparatie(80, 78), "la fel")
+egal("comparație -10", fisa.comparatie(70, 80), "mai puțin")
+egal("matematică față de octombrie", (m["Matematică"].get("inainte"), m["Matematică"].get("comparatie")), (50, "mai bine"))
+egal("română fără date în octombrie", "comparatie" in m["Română"], False)
+egal("are comparație", r["are_comparatie"], True)
+if "Față de data trecută" not in fisa.html_fisa(r):
+    ERORI.append("tabelul nu are coloana de comparație")
+fara = fisa.calculeaza(dj, "ana", date(2026, 11, 1), date(2026, 11, 30), cu_comparatie=False)
+if "Față de data trecută" in fisa.html_fisa(fara):
+    ERORI.append("coloana de comparație apare fără date")
+
+# Text mare: baza de 16 pt
+if ".mare { --base: 16pt; }" not in fisa.CSS:
+    ERORI.append("textul mare nu mai e 16 pt")
+
 # HTML: fără diagnostice și fără păreri
 h = fisa.html_fisa(r).lower()
 for cuvant in ["prea ușor", "prea greu", "grabă", "diagnostic", "intelect", "„greu”", "„usor”"]:

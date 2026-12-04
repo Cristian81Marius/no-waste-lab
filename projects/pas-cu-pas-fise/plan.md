@@ -8,15 +8,19 @@
 - pe fișa reală, 3 cifre (sesiuni, procent corecte la o materie, o notă la test) se potrivesc cu Sheet-ul;
 - fișa nu conține diagnostice și nici date despre sănătate.
 
-## [ ] Etapa 2 – Toți cursanții activi și varianta cu text mare
+## [x] Etapa 2 – Toți cursanții activi și varianta cu text mare
 **Livrabil:** fișe pentru toți cursanții activi în luna aleasă; varianta cu text mare și propoziții scurte pentru Emanuel; comparația cu luna trecută pe materie.
 **Criterii de acceptare:**
 - câte un PDF de o pagină pentru fiecare cursant activ (după `Analiza!CE:CG`);
 - la Emanuel, textul de bază are cel puțin 16 pt;
 - comparația „mai bine / la fel / mai greu” e calculată în cod și testată pe datele fictive.
+*Modificat la execuție:*
+- eticheta „mai greu” a devenit „mai puțin”, ca să nu sune a diagnostic;
+- cursanții activi sunt cei cu cel puțin o sesiune în perioada aleasă (pe 4.12 dă aceiași doi cursanți ca `Analiza!CE:CG`).
 
-## [ ] Etapa 3 – Predarea
+## [x] Etapa 3 – Predarea
 **Livrabil:** `README.md` cu ce face, de unde ia datele și ce îi ceri lui Claude în fiecare lună („Fă fișele Pas cu Pas pentru luna X”); fișele lunii curente în Drive, cu linkurile în pagina proiectului.
 **Criterii de acceptare:**
 - o sesiune nouă poate reface fișele doar din README;
 - linkurile Drive se deschid.
+*Modificat la execuție:* în pagina proiectului e linkul folderului din Drive, nu al fiecărei fișe, ca datele despre minori să nu ajungă în panou.

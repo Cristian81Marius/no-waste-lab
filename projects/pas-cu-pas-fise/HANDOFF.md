@@ -1,22 +1,14 @@
 # HANDOFF – fișe de progres Pas cu Pas
 
-Făcut: etapa 1 (în review).
-- `fisa.py` calculează cifrele (`calculeaza`) și scrie HTML + PDF A4 (Playwright).
-- `python3 -B test_fisa.py --pdf` trece pe datele fictive din `date_test.json`.
-- Prima fișă reală (perioada 24.11–4.12.2026) e în folderul agentului Pas cu Pas din Drive. Cifrele ei au fost verificate de mână față de Sheet. Datele reale nu se trec aici.
+Făcut (toate etapele, în review):
+- `fisa.py` face fișa de o pagină (HTML + PDF A4), cu comparația față de perioada trecută și varianta cu text mare;
+- `python3 -B test_fisa.py --pdf` trece pe datele fictive;
+- fișele reale pentru perioada 24.11–4.12.2026, pentru cei doi cursanți activi, sunt în folderul agentului Pas cu Pas din Drive, cu cifrele verificate de mână față de Sheet;
+- README-ul explică pașii lunari.
 
-Următorul pas: etapa 2.
-- Fișele pentru toți cursanții activi (`--toti`).
-- Text mare (`text_mare`, 16 pt) pentru cursantul care are nevoie.
-- Comparația cu perioada anterioară.
-
-Cum refaci exportul (doar citire din Sheet; ID-ul e în skill-ul `pas-cu-pas-plan-adaptiv`):
-- `Analiza!A1:Q400` → „sesiuni”; `Analiza!X1:AL300` → „blocuri”; `Teste!A1:I200` → „teste”, fără coloana `poze`;
-- plus `nume` și `text_mare`, ca în `date_test.json`;
-- fișierul stă în directorul temporar al sesiunii, **nu** în repo.
+Următorul pas: revizorul verifică etapele 1–3. Dacă e ok, proiectul trece la utilizator.
 
 Capcane:
-- Programul a început pe 24.11.2026; înainte nu există date.
-- Evaluările de început (`*-eval*`) nu intră în procente; apar doar ca „gata”.
-- Nimic nu se scrie în Sheet. PDF-urile se urcă în Drive, în folderul agentului, cu `create_file` și `disableConversionToGoogleType: true`.
-- În repo și în panou nu intră cifre, note sau linkuri ale fișelor reale (sunt date despre minori).
+- Datele reale nu intră în repo și nici în panou: cifre, note, linkuri spre fișe. Exportul stă în directorul temporar al sesiunii.
+- Programul a început pe 24.11.2026; prima comparație reală va fi la fișele din decembrie (față de noiembrie).
+- Nimic nu se scrie în Sheet.
