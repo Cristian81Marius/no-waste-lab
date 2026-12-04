@@ -46,6 +46,26 @@ function compara(ce, avem, vrem) {
       const maxCat = Object.entries(vrem).filter(([c, v]) => v < 0 && c !== "Transferuri").sort((a, b) => a[1] - b[1])[0][0];
       if (prima !== maxCat) erori.push(`${fisier} ${luna}: prima bară e „${prima}”, trebuia „${maxCat}”`);
     }
+    // Plățile care se repetă: toate abonamentele plantate, nicio cumpărătură obișnuită
+    const rep = JSON.parse(await page.getAttribute("#repetate", "data-json"));
+    const cheie = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    const repN = rep.map(cheie);
+    for (const ab of ASTEPTAT.abonamente) {
+      const k = cheie(ab).split(" ")[0];
+      if (!repN.some(r => r.startsWith(k))) erori.push(`${fisier}: abonamentul „${ab}” nu e găsit (găsite: ${rep.join(", ")})`);
+    }
+    const permise = [...ASTEPTAT.abonamente, ...ASTEPTAT.permise_ca_repetate].map(a => cheie(a).split(" ")[0]);
+    for (const r of repN) if (!permise.some(p => r.startsWith(p))) erori.push(`${fisier}: „${r}” e marcat greșit ca plată repetată`);
+    // Comparația cu luna trecută (noiembrie față de octombrie), pe categorii de cheltuieli
+    await page.selectOption("#luna", "2026-11");
+    await page.waitForFunction(() => document.getElementById("rezultat").dataset.luna === "2026-11");
+    const dif = JSON.parse(await page.getAttribute("#totaluri", "data-comparatie"));
+    const nov = luni["2026-11"], oct = luni["2026-10"], vremDif = {};
+    for (const c of new Set([...Object.keys(nov), ...Object.keys(oct)])) {
+      if (c === "Venituri" || c === "Transferuri") continue;
+      vremDif[c] = Math.round((-(nov[c] || 0) + (oct[c] || 0)) * 100) / 100;
+    }
+    compara(`${fisier} comparație nov–oct`, dif, vremDif);
     if (cereri.length) erori.push(`${fisier}: cereri în rețea după încărcare: ${cereri.join(", ")}`);
     if (pageErr.length) erori.push(`${fisier}: erori în pagină: ${pageErr.join("; ")}`);
     await page.close();
@@ -67,5 +87,5 @@ function compara(ce, avem, vrem) {
   await browser.close();
 
   if (erori.length) { console.log(erori.map(e => "EȘUAT: " + e).join("\n")); process.exit(1); }
-  console.log(`OK: ${Object.keys(ASTEPTAT.fisiere).length} formate × 2 luni, totaluri corecte, fără cereri în rețea, fără scroll la 375 px.`);
+  console.log(`OK: ${Object.keys(ASTEPTAT.fisiere).length} formate × 2 luni: totaluri, abonamente, comparația cu luna trecută; fără cereri în rețea, fără scroll la 375 px.`);
 })();

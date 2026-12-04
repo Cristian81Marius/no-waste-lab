@@ -128,7 +128,11 @@ def main():
     rezultat["necunoscut.csv"] = asteptat(tr)
 
     with open(os.path.join(OUT, "asteptat.json"), "w", encoding="utf-8") as f:
-        json.dump({"abonamente": [a[0] for a in ABONAMENTE], "fisiere": rezultat}, f, ensure_ascii=False, indent=1)
+        json.dump({
+            "abonamente": [a[0] for a in ABONAMENTE],
+            # comercianți cu sumă fixă (abonament STB, factura Digi): pot apărea corect ca „se repetă lunar”
+            "permise_ca_repetate": [c[0] for c in COMERCIANTI if c[2] == c[3]],
+            "fisiere": rezultat}, f, ensure_ascii=False, indent=1)
     print("Am scris", ", ".join(sorted(rezultat)), "și asteptat.json")
 
 

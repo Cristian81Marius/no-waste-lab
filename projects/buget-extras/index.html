@@ -36,7 +36,10 @@ select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:6px;border:1px
 .bars .track{height:22px;background:var(--pale);border-radius:3px;overflow:hidden}
 .bars .track i{display:block;height:100%;background:var(--cobalt);border-radius:3px}
 .bars .v{font:600 16px "Space Grotesk",Inter,sans-serif;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.bars .p{color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.bars .p,.bars .dlt{color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.bars .cap{margin-bottom:-6px}
+.bars .cap .p{font-size:13px}
+.bars.cu-dlt .row{grid-template-columns:minmax(8em,11em) minmax(0,1fr) 6.5em 3em 4.5em}
 .panel{background:var(--pale);border:1px solid var(--line);border-radius:8px;padding:18px}
 .panel h3{font:600 15px Inter,sans-serif;margin:0 0 12px;color:var(--muted)}
 .fig{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -61,7 +64,9 @@ td.s{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
 .plus{color:light-dark(#067647,#6ee7a8)}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.bars .row{grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px}.bars .track{grid-column:1/-1;grid-row:2}.bars .p{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px}}
+@media(max-width:600px){.bars .row,.bars .cap{margin-bottom:-6px}
+.bars .cap .p{font-size:13px}
+.bars.cu-dlt .row{grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px}.bars .dlt{display:none}.bars .cap{display:none}.bars .track{grid-column:1/-1;grid-row:2}.bars .p{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px}}
 </style>
 
 <header class="band strip">
@@ -98,10 +103,11 @@ td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
         <p class="finding" id="titlu-luna">…</p>
         <p class="sub" id="sursa"></p>
         <div class="bars" id="bare"></div>
+        <div class="panel" style="margin-top:24px"><h3>Unde ai cheltuit cel mai mult</h3><ul class="top" id="top"></ul></div>
       </div>
       <div class="stackcol">
         <div class="panel" id="cifre"></div>
-        <div class="panel"><h3>Unde ai cheltuit cel mai mult</h3><ul class="top" id="top"></ul></div>
+        <div class="panel"><h3>Se repetă lunar</h3><ul class="top" id="repetate"></ul></div>
       </div>
     </div>
   </section>
@@ -119,6 +125,20 @@ td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
 <script>
 {
 const EXEMPLU = `Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+CARD_PAYMENT,Current,2026-10-01 09:00:00,2026-10-01 09:00:00,SALARIU OCTOMBRIE EXEMPLU SRL,6800.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-03 18:10:00,2026-10-03 18:10:00,KAUFLAND BUCURESTI 1234,-402.15,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-04 08:05:00,2026-10-04 08:05:00,STB ABONAMENT CARD,-80.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-05 12:30:00,2026-10-05 12:30:00,ENEL ENERGIE MUNTENIA,-162.70,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-07 10:00:00,2026-10-07 10:00:00,NETFLIX.COM AMSTERDAM,-59.99,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-09 17:40:00,2026-10-09 17:40:00,PETROM 2210 MILITARI,-238.40,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-11 20:15:00,2026-10-11 20:15:00,Glovo*Order 77310,-112.30,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-12 07:30:00,2026-10-12 07:30:00,SPOTIFY P2A3B4C5,-25.99,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-15 09:00:00,2026-10-15 09:00:00,TRANSFER CATRE CONT ECONOMII,-1000.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-17 11:20:00,2026-10-17 11:20:00,LIDL DISCOUNT SRL 0087,-188.60,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-19 16:00:00,2026-10-19 16:00:00,ENGIE ROMANIA GAZ,-96.10,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-23 13:10:00,2026-10-23 13:10:00,SENSIBLU 0123,-42.80,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-25 19:00:00,2026-10-25 19:00:00,IKEA PIPERA,-349.00,0,RON,COMPLETED,0
+CARD_PAYMENT,Current,2026-10-29 12:00:00,2026-10-29 12:00:00,KAUFLAND BUCURESTI 1234,-233.45,0,RON,COMPLETED,0
 CARD_PAYMENT,Current,2026-11-01 09:00:00,2026-11-01 09:00:00,SALARIU NOIEMBRIE EXEMPLU SRL,6800.00,0,RON,COMPLETED,0
 CARD_PAYMENT,Current,2026-11-02 18:10:00,2026-11-02 18:10:00,KAUFLAND BUCURESTI 1234,-312.40,0,RON,COMPLETED,0
 CARD_PAYMENT,Current,2026-11-03 08:05:00,2026-11-03 08:05:00,STB ABONAMENT CARD,-80.00,0,RON,COMPLETED,0
@@ -229,6 +249,34 @@ function tranzactii(rows, m) {
   return out;
 }
 
+// Numele comerciantului: fără prefixul băncii, până la primul cuvânt cu cifre sau prima virgulă.
+function comerciant(desc) {
+  const d = String(desc).replace(/^(plat[aă] la comerciant|plat[aă] card|cump[aă]rare pos|pos)\s+/i, "").split(",")[0];
+  const out = [];
+  for (const w of d.split(/\s+/)) { if (/\d/.test(w)) break; out.push(w); }
+  return out.join(" ").trim() || d.trim();
+}
+// Plăți care se repetă: același comerciant în cel puțin 2 luni, cel mult 2 pe lună, sumă în ±3%, zi a lunii în ±6.
+function repetate(tx) {
+  const g = {};
+  for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") (g[norm(comerciant(t.desc))] ||= []).push(t);
+  const out = [];
+  for (const list of Object.values(g)) {
+    const luni = {};
+    for (const t of list) luni[t.d.slice(0, 7)] = (luni[t.d.slice(0, 7)] || 0) + 1;
+    if (Object.keys(luni).length < 2 || Object.values(luni).some(n => n > 2)) continue;
+    const sume = list.map(t => -t.s).sort((a, b) => a - b), med = sume[Math.floor(sume.length / 2)];
+    if (sume.some(x => Math.abs(x - med) > Math.max(0.03 * med, 0.5))) continue;
+    const zile = list.map(t => +t.d.slice(8));
+    if (Math.max(...zile) - Math.min(...zile) > 6) continue;
+    const ult = list.reduce((a, t) => t.d > a.d ? t : a);
+    out.push({nume: comerciant(ult.desc), suma: med, ultima: ult.d, luni: Object.keys(luni).length, cat: ult.cat});
+  }
+  return out.sort((a, b) => b.suma - a.suma);
+}
+const cheltuieli = tx => { const o = {}; for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") o[t.cat] = Math.round(((o[t.cat] || 0) - t.s) * 100) / 100; return o; };
+const lunaDinainte = l => { const [a, m] = l.split("-").map(Number); return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, "0")}`; };
+
 let TX = [], SURSA = "", RANDURI = [];
 function arata(luna) {
   const tx = TX.filter(t => t.d.startsWith(luna));
@@ -238,18 +286,31 @@ function arata(luna) {
   const ch = Object.entries(tot).filter(([c, v]) => v < 0 && c !== "Transferuri").map(([c, v]) => [c, -v]).sort((a, b) => b[1] - a[1]);
   const total = ch.reduce((a, [, v]) => a + v, 0), ven = tot["Venituri"] || 0, tr = -(tot["Transferuri"] || 0);
   const [an, ln] = luna.split("-");
-  $("titlu-luna").textContent = ch.length ? `În ${LUNI[+ln - 1]} ${an} ai cheltuit ${leiRot(total)} lei; cel mai mult pe ${ch[0][0].toLowerCase()}.` : `În ${LUNI[+ln - 1]} ${an} nu am găsit cheltuieli.`;
+  const ld = lunaDinainte(luna), txd = TX.filter(t => t.d.startsWith(ld));
+  const ante = txd.length ? cheltuieli(txd) : null, dif = {};
+  if (ante) for (const c of new Set([...ch.map(([c]) => c), ...Object.keys(ante)])) dif[c] = Math.round(((ch.find(x => x[0] === c)?.[1] || 0) - (ante[c] || 0)) * 100) / 100;
+  $("totaluri").dataset.comparatie = JSON.stringify(dif);
+  const totAnte = ante ? Object.values(ante).reduce((a, v) => a + v, 0) : 0, dTot = total - totAnte;
+  const fata = ante ? (Math.abs(dTot) < 1 ? `, cât în ${LUNI[+ld.slice(5) - 1]}` : `, cu ${leiRot(Math.abs(dTot))} lei ${dTot > 0 ? "mai mult" : "mai puțin"} decât în ${LUNI[+ld.slice(5) - 1]}`) : "";
+  $("titlu-luna").textContent = ch.length ? `În ${LUNI[+ln - 1]} ${an} ai cheltuit ${leiRot(total)} lei${fata}; cel mai mult pe ${ch[0][0].toLowerCase()}.` : `În ${LUNI[+ln - 1]} ${an} nu am găsit cheltuieli.`;
   $("sursa").innerHTML = esc(SURSA);
   const max = ch.length ? ch[0][1] : 1;
-  $("bare").innerHTML = ch.map(([c, v]) => `<div class="row"><span class="n">${esc(c)}</span><div class="track"><i style="width:${(100 * v / max).toFixed(1)}%"></i></div><span class="v">${lei(v)}</span><span class="p">${Math.round(100 * v / total)}%</span></div>`).join("");
+  const antet = `<div class="row cap"><span></span><span></span><span class="p">lei</span><span class="p">din total</span>${ante ? `<span class="p">față de ${LUNI[+ld.slice(5) - 1].slice(0, 3)}.</span>` : ""}</div>`;
+  $("bare").innerHTML = (ch.length ? antet : "") + ch.map(([c, v]) => `<div class="row"><span class="n">${esc(c)}</span><div class="track"><i style="width:${(100 * v / max).toFixed(1)}%"></i></div><span class="v">${lei(v)}</span><span class="p">${Math.round(100 * v / total)}%</span>${ante ? `<span class="dlt" title="față de luna trecută">${dif[c] > 0.5 ? "↑ " + leiRot(dif[c]) : dif[c] < -0.5 ? "↓ " + leiRot(-dif[c]) : "="}</span>` : ""}</div>`).join("");
+  $("bare").classList.toggle("cu-dlt", !!ante);
+  const rep = repetate(TX);
+  $("repetate").dataset.json = JSON.stringify(rep.map(r => r.nume));
+  const nLuni = new Set(TX.map(t => t.d.slice(0, 7))).size;
+  $("repetate").innerHTML = nLuni < 2 ? "<li>Am nevoie de extrase din cel puțin două luni ca să găsesc plățile care se repetă.</li>"
+    : rep.length ? rep.map(r => `<li><span>${esc(r.nume)} <small class="note">· ${esc(r.ultima.slice(8))}.${esc(r.ultima.slice(5, 7))}</small></span><span>${lei(r.suma)}</span></li>`).join("") + `<li><b>Pe lună</b><b>${lei(rep.reduce((a, r) => a + r.suma, 0))}</b></li>`
+    : "<li>Nu am găsit plăți care se repetă lunar.</li>";
   $("cifre").innerHTML = `<h3>${esc(LUNI[+ln - 1])} ${esc(an)}, în lei</h3>
     <div class="fig"><span>Cheltuieli</span><b>${lei(total)}</b></div>
     <div class="fig"><span>Venituri</span><b class="plus">${lei(ven)}</b></div>
     <div class="fig"><span>Rămas după cheltuieli</span><b>${lei(ven - total)}</b></div>
     ${tr ? `<div class="fig"><span>Mutat în alte conturi</span><b>${lei(tr)}</b></div>` : ""}`;
   const pe = {};
-  const curata = d => d.replace(/^(plat[aă] la comerciant|plat[aă] card|cump[aă]rare pos|pos)\s+/i, "").replace(/\s*[\d*#\/,.]+.*$/, "").trim() || d;
-  for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") { const k = curata(t.desc); pe[k] = (pe[k] || 0) - t.s; }
+  for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") { const k = comerciant(t.desc); pe[k] = (pe[k] || 0) - t.s; }
   $("top").innerHTML = Object.entries(pe).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<li><span>${esc(k)}</span><span>${lei(v)}</span></li>`).join("") || "<li>Nimic de arătat.</li>";
   $("lista").innerHTML = tx.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(t => `<tr><td class="d" data-l="Data">${t.d.slice(8)}.${t.d.slice(5, 7)}</td><td data-l="Descriere">${esc(t.desc)}</td><td data-l="Categorie">${esc(t.cat)}</td><td class="s${t.s > 0 ? " plus" : ""}" data-l="Suma">${lei(t.s)}</td></tr>`).join("");
   $("rezultat").dataset.luna = luna;

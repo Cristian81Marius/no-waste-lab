@@ -8,7 +8,7 @@
 - pagina nu face nicio cerere în rețea după ce s-a încărcat (testul ascultă cererile);
 - arată bine la 375 px lățime (captură de ecran).
 
-## [ ] Etapa 2 – Abonamentele și comparația cu luna trecută
+## [x] Etapa 2 – Abonamentele și comparația cu luna trecută
 **Livrabil:** secțiunea „Se repetă lunar” (comerciant, sumă, ultima dată) și comparația pe categorii cu luna anterioară, când CSV-ul are mai multe luni.
 **Criterii de acceptare:**
 - pe datele de test, toate abonamentele plantate sunt găsite și niciuna dintre cumpărăturile obișnuite nu e marcată abonament;
