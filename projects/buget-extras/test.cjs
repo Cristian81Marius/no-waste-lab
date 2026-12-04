@@ -80,18 +80,30 @@ function compara(ce, avem, vrem) {
       const b = window.__buget;
       return {
         sume: ["1.234,56", "-1.234,56", "1,234.56", "12,5", "1.234", "-1.234", "−45,00", "45,00-", "(45,00)", "7200"].map(b.suma),
-        date: ["03.11.2026", "3/11/2026", "2026-11-03 10:00", "04.11.26", "2026/11/03", "03 nov 2026", "3 noiembrie 2026", "11/25/2026", "32.01.2026"].map(b.zi),
-        cat: ["DONATIE PAROHIA", "DIGITALNET SRL", "PROFIT CONSULT", "CORAL CAFE", "ATMOSFERA SRL", "FARMACIE TEI", "BOLT FOOD", "MOL ROMANIA 12", "APPLE.COM/BILL", "DONA FARMACIE", "H&M 120", "DR. MAX", "ASOC PROPRIETARI BL 4"].map(d => b.categorie(d, -10)),
-        com: ["Plata la POS non-BT cu card VISA 4111 KAUFLAND BUCURESTI", "Cumparare POS 03/10/2026 PAPETARIA ION", "NETFLIX.COM AMSTERDAM, ref. 2026", "SPOTIFY P2A3B4C5", "Plată la comerciant OMV 4021 PIPERA"].map(b.comerciant),
+        date: ["03.11.2026", "3/11/2026", "2026-11-03 10:00", "04.11.26", "2026/11/03", "03 nov 2026", "3 noiembrie 2026", "11/25/2026", "32.01.2026", "2026-11-03T10:00:00Z", "31.02.2026", "10:05:26"].map(b.zi),
+        cat: ["DONATIE PAROHIA", "DIGITALNET SRL", "PROFIT CONSULT", "CORAL CAFE", "ATMOSFERA SRL", "FARMACIE TEI", "BOLT FOOD", "MOL ROMANIA 12", "APPLE.COM/BILL", "DONA FARMACIE", "H&M 120", "DR. MAX", "ASOC PROPRIETARI BL 4", "OMV4021 PIPERA", "LIDL0087", "GLOVOAPP"].map(d => b.categorie(d, -10)),
+        com: ["Plata la POS non-BT cu card VISA 4111 KAUFLAND BUCURESTI", "Cumparare POS 03/10/2026 PAPETARIA ION", "NETFLIX.COM AMSTERDAM, ref. 2026", "SPOTIFY P2A3B4C5", "Plată la comerciant OMV 4021 PIPERA", "OMV 1180 MILITARI", "BOLT.EU/O/2611", "BOLT.EU/O/2702"].map(b.comerciant),
         sep: b.parseCSV('Data;Descriere;Suma\n03.11.2026;"KAUFLAND, BUCURESTI, SECTOR 3";-45,00\n04.11.2026;"LIDL, SECTOR 1";-12,00\n').map(r => r.length),
       };
     });
     const eq = (ce, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) erori.push(`${ce}: ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`); };
     eq("sume", r.sume, [1234.56, -1234.56, 1234.56, 12.5, 1234, -1234, -45, -45, -45, 7200]);
-    eq("date", r.date, ["2026-11-03", "2026-11-03", "2026-11-03", "2026-11-04", "2026-11-03", "2026-11-03", "2026-11-03", null, null]);
-    eq("categorii", r.cat, ["Altele", "Altele", "Altele", "Altele", "Altele", "Sănătate", "Restaurante și livrări", "Transport", "Abonamente", "Sănătate", "Cumpărături", "Sănătate", "Utilități"]);
-    eq("comercianți", r.com, ["KAUFLAND BUCURESTI", "PAPETARIA ION", "NETFLIX.COM AMSTERDAM", "SPOTIFY", "OMV PIPERA"]);
+    eq("date", r.date, ["2026-11-03", "2026-11-03", "2026-11-03", "2026-11-04", "2026-11-03", "2026-11-03", "2026-11-03", null, null, "2026-11-03", null, null]);
+    eq("categorii", r.cat, ["Altele", "Altele", "Altele", "Altele", "Altele", "Sănătate", "Restaurante și livrări", "Transport", "Abonamente", "Sănătate", "Cumpărături", "Sănătate", "Utilități", "Transport", "Alimente", "Altele"]);
+    eq("comercianți", r.com, ["KAUFLAND BUCURESTI", "PAPETARIA ION", "NETFLIX.COM AMSTERDAM", "SPOTIFY", "OMV", "OMV", "BOLT.EU", "BOLT.EU"]);
     eq("separator cu virgule în ghilimele", r.sep, [3, 3, 3]);
+    // Separatorul „;” fără ghilimele, cu mai multe virgule decât „;” pe rând
+    const sep2 = await p.evaluate(() => window.__buget.parseCSV("Data;Descriere;Suma\n03.11.2026;PLATA, CARD, KAUFLAND, BUC;-45,00\n04.11.2026;LIDL, SECTOR, 1, RO;-12,00\n").map(r => r.length));
+    eq("separator „;” cu multe virgule", sep2, [3, 3, 3]);
+    // Antet necunoscut cu coloană de sold: suma ghicită e coloana cu minus, nu soldul
+    await p.setInputFiles("#fisier", { name: "sold.csv", mimeType: "text/csv", buffer: Buffer.from("Zi;Text;Betrag;Sold\n03.11.2026;KAUFLAND;-45,00;1.200,00\n04.11.2026;SALARIU;3.000,00;4.155,00\n05.11.2026;LIDL;-20,00;4.135,00\n") });
+    await p.waitForSelector("#mapare-band:not([hidden])");
+    if (await p.inputValue("#col-suma") !== "2") erori.push("la antet necunoscut, suma ghicită nu e coloana „Betrag”");
+    // Coloane alese greșit → panoul rămâne, cu mesaj (nu dispare pe datele vechi)
+    await p.selectOption("#col-data", "1");
+    await p.click("#aplica");
+    await p.waitForFunction(() => document.getElementById("mapare-msg").textContent.includes("Nu am putut citi"));
+    if (await p.isHidden("#mapare-band")) erori.push("panoul de coloane a dispărut deși nu s-a citit nicio tranzacție");
     // Un fișier care nu e CSV: mesaj clar, datele rămân
     await p.setInputFiles("#fisier", { name: "extras.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\u0000\u0001binar") });
     await p.waitForSelector("#eroare:not([hidden])");

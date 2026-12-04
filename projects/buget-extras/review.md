@@ -32,3 +32,24 @@ Reparat de constructor:
 - eticheta din listă nu se mai rupe pe telefon, iar banda de sus are contrast mai bun în tema întunecată;
 - format nou în teste (stil BT, cu prefixe POS, virgule în ghilimele, rând de total) și cazurile-limită de mai sus;
 - README corectat: pașii Revolut (din pagina oficială), limitele BCR, fonturile, ce lasă deoparte pagina.
+
+## 5 decembrie 2026, runda 2
+
+Verdict: etapele 2, 3 și 5 **ok**; etapa 1 **probleme**, trei mici:
+- datele ISO cu „T” nu mai erau citite (regresie);
+- panoul de coloane dispărea fără mesaj când nu ieșea nicio tranzacție;
+- la antet necunoscut, suma ghicită era coloana de sold.
+
+Reparat:
+- datele cu „T”;
+- „Folosește aceste coloane” verifică rezultatul nou;
+- ghicirea sumei sare coloanele sold/balance/saldo și preferă coloana cu valori negative.
+
+Mărunțișuri rezolvate:
+- cheile scurte se potrivesc și cu cifre lipite („OMV4021”);
+- numele comerciantului se oprește la primul cuvânt cu cifre, deci filialele OMV dau același comerciant, iar „BOLT.EU/O/…” dă „BOLT.EU”;
+- separatorul e cel cu care rândurile au același număr de coloane;
+- tranzacțiile anulate sau în așteptare (coloana State) se lasă deoparte și se spune;
+- „31.02” și orele („10:05:26”) nu mai trec drept date.
+
+Toate au teste.
