@@ -7,8 +7,8 @@ Utilizatorul (Cristian) are abonament Claude **Pro**. Limita săptămânală se 
 Agenții:
 - A1 Cercetaș (`.claude/skills/cercetas`) – luni dimineața: retrospectivă + idei noi.
 - A2 Analist (`.claude/skills/analist`) – seara, luni–joi: plan pentru ideile aprobate.
-- A3 Constructor + A4 Revizor (în lucru) – în fereastra de consum.
-- A5 Antrenor (în lucru) – îmbunătățește skill-urile din istoric și feedback.
+- A3 Constructor (`.claude/skills/constructor`), cu A4 Revizor ca subagent – în fereastra de consum: joi 23:10; vineri 04:10 și 23:10; sâmbătă 04:10, 09:10, 14:10, 19:10; duminică 00:10.
+- A5 Antrenor (`.claude/skills/antrenor`) – luni 08:43 și la butonul „Analizează evoluția”: propune îmbunătățiri ale skill-urilor ca PR.
 - A6 Fabrica de repo-uri (`.claude/skills/fabrica-repo`) – la cerere: creează repo-uri private `nw-<slug>`, într-un mediu cloud separat, cu un token care poate doar să creeze repo-uri.
 
 Toate rulările folosesc Opus 5.5 cu efort medium. Efort mai mare doar pentru un pas care chiar o cere (o decizie de arhitectură grea), notat în jurnal.
@@ -24,9 +24,21 @@ Colecții:
 - `config/main`: plan, reset_day (0 = duminică), reset_time, tz, burn_days, paused, usage_credits, manual_usage {pct, ts}.
 - `ideas/{id}`: title, summary, usefulness, category, effort, sessions_estimate, tools, access_needed, first_milestone, why, status, source (`agent` / `tu`), feedback, feedback_ts, decided_ts, project_slug, plan_url, milestones_total, milestones_done, progress_pct, week, ts.
 - `prefs/{id}`: text, kind (`vreau` / `evit`), active (bifa „ține cont”), ts.
-- `runs/{id}`: agent, status, summary, ts.
+- `runs/{id}`: agent, status, summary, ts și, când rularea ține de un proiect, `idea_id`.
+- `projects/{idea_id}` – **pagina proiectului** din panou (același id ca ideea). O creează Analistul, o țin la zi Constructorul și Revizorul. Câmpuri:
+  - `slug`, `title`, `where` (unde se face, o propoziție), `repo_url`, `branch`, `plan_url`;
+  - `brief`: {`problem`, `audience`, `value`, `scope_in` [], `scope_out` [], `done_criteria` [], `risks` []};
+  - `milestones`: [{`n`, `title`, `deliverable`, `criteria`, `status` (`todo` / `doing` / `review` / `done`), `done_ts`}];
+  - `next_step` (o propoziție);
+  - `user_todo`: [{`id`, `text`, `how` (1–2 rânduri), `link`, `done`}] – ce are de făcut utilizatorul; el bifează `done` din panou;
+  - `tools` [], `outputs` [{`title`, `url`}];
+  - `last_session` {`ts`, `summary`, `stopped_by` (`gata` / `limită` / `blocaj` / `reset`)}, `last_review` {`ts`, `verdict` (`ok` / `probleme`), `notes`};
+  - `sessions_used`, `updated_ts`.
+  Scrii textele pentru utilizator: scurte, clare, fără jargon.
+- `requests/{id}`: type (`analiza_evolutie`), status (`cerut` / `in_lucru` / `gata`), improvement_id, ts – cereri din butoanele panoului.
+- `improvements/{AAAA-LL-ZZ}`: summary, findings [], pr_url, status, ts – propunerile Antrenorului.
 - `repo_requests/{nume}`: name, description, project_slug, idea_id, status (`cerut` / `creat` / `exista` / `respins` / `eroare`), source (`analist` / `api` / `tu`), url, error, done_ts, ts.
-- În `config/main` mai există `factory_trigger_id`: id-ul taskului programat al fabricii de repo-uri.
+- În `config/main` mai există `factory_trigger_id` (fabrica de repo-uri) și `coach_trigger_id` (Antrenorul).
 
 Statusurile unei idei: `propusa` → `aprobata` / `respinsa` → `in_analiza` → `necesita_acces` ⇄ `acces_rezolvat` → `pregatita` → `in_lucru` → `in_review` → `gata` (sau `pauza`).
 

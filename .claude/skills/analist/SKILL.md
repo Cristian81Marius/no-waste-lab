@@ -8,6 +8,10 @@ effort: medium
 
 Respectă întâi regulile comune din `CLAUDE.md`.
 
+## Înainte de toate: cereri pentru Antrenor
+
+Dacă în `requests` există `type: "analiza_evolutie"` cu `status: "cerut"` și `config/main.coach_trigger_id` există, pornește Antrenorul cu `fire_trigger` (`trigger_id` = acea valoare, textul „Ai o cerere de analiză a evoluției.”). Apoi continui.
+
 ## Ce preiei
 
 - Ideile cu status `acces_rezolvat`: toate.
@@ -46,6 +50,11 @@ Verifică dacă ce scrie în `access_needed` e acum disponibil: repo-ul se poate
    - Scrie cererea în panou, ca `repo_requests/nw-<slug>`, cu câmpurile `name`, `description` (o propoziție), `project_slug`, `idea_id`, `status: "cerut"`, `source: "analist"` și `ts`.
    - Citește `factory_trigger_id` din `config/main`. Dacă există, pornește fabrica cu `fire_trigger` (conectorul Claude Code Remote), cu `trigger_id` = acea valoare și textul „Procesează cererile din repo_requests.”. Până la creare, trece în `access_needed` „repo-ul nw-<slug> (cerut la fabrică)”.
    - Dacă `factory_trigger_id` lipsește, trece în `access_needed`: „creează repo-ul privat nw-<slug> pe GitHub”.
+5c. **Creează pagina proiectului** în panou: `projects/<id-ul ideii>` (`op: "set"`), cu toate câmpurile din `CLAUDE.md`, scrise pentru utilizator, simplu și scurt:
+   - `brief` din `brief.md`; `milestones` din `plan.md`, toate `todo`; `next_step` = prima etapă;
+   - `user_todo`: fiecare punct din lista utilizatorului din `setup.md`, cu `how` (pașii, 1–2 rânduri) și `link`; gol dacă nu are nimic de făcut;
+   - `where`, `repo_url`, `branch`, `plan_url`, `tools`, `outputs: []`, `sessions_used: 0`, `updated_ts`.
+   Pentru `acces_rezolvat`, bifezi în `user_todo` ce ai verificat.
 6. Actualizează ideea în panou:
    - `project_slug`;
    - `plan_url` = `https://github.com/Cristian81Marius/no-waste-lab/blob/main/projects/<slug>/plan.md`;
