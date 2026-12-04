@@ -58,6 +58,7 @@ SARBATORI_FIXE = [
     (8, 29, "Tăierea capului Sf. Ioan Botezătorul"),
     (9, 8, "Nașterea Maicii Domnului"),
     (9, 14, "Înălțarea Sfintei Cruci"),
+    (10, 1, "Acoperământul Maicii Domnului"),
     (10, 14, "Sf. Cuvioasă Parascheva"),
     (10, 26, "Sf. Mare Mucenic Dimitrie, Izvorâtorul de mir"),
     (10, 27, "Sf. Cuvios Dimitrie cel Nou, ocrotitorul Bucureștilor"),
@@ -173,12 +174,14 @@ def construieste(an: int, cu_regim_zilnic: bool = True) -> Calendar:
 
     if cu_regim_zilnic:
         try:
-            from regim import regim_zilnic  # etapa 2
+            import regim  # etapa 2
         except ImportError:
-            regim_zilnic = None
-        if regim_zilnic:
-            for d, eticheta, descriere in regim_zilnic(an):
+            regim = None
+        if regim:
+            for d, eticheta, descriere in regim.regim_zilnic(an):
                 _eveniment(cal, d, d, eticheta, descriere, f"{d.isoformat()}-regim@calendar-ortodox")
+            for a, b, titlu, descriere in regim.evenimente_extra(an):
+                _eveniment(cal, a, b, titlu, descriere, f"{a.isoformat()}-{_slug(titlu)}@calendar-ortodox")
     return cal
 
 
