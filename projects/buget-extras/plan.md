@@ -14,8 +14,9 @@
 - pe datele de test, toate abonamentele plantate sunt găsite și niciuna dintre cumpărăturile obișnuite nu e marcată abonament;
 - diferențele față de luna trecută sunt calculate corect (test).
 
-## [ ] Etapa 3 – Categorii corectabile și export
+## [x] Etapa 3 – Categorii corectabile și export
 **Livrabil:** muți o tranzacție în altă categorie, iar pagina ține minte regula pentru acel comerciant (în browser). Exportul CSV are categoriile puse.
+*Modificat la execuție:* descărcările nu merg într-un artefact, așa că exportul e un text CSV pe care îl copiezi cu un buton.
 **Criterii de acceptare:**
 - după reîncărcarea paginii, regula se aplică din nou (test);
 - pagina merge și fără stocare în browser (de exemplu, în modul privat), doar fără memorie.

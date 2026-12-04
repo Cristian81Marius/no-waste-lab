@@ -63,6 +63,11 @@ th{color:var(--muted);font-weight:600;font-size:14px}
 td.s{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
 .plus{color:light-dark(#067647,#6ee7a8)}
+select.cat{font-size:14px;min-height:36px;padding:4px 8px;max-width:100%}
+td{overflow-wrap:anywhere}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink)}
+summary{cursor:pointer;min-height:28px}
+.lnk{font:inherit;background:none;border:0;color:var(--cobalt);text-decoration:underline;cursor:pointer;padding:0}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bars .row,.bars .cap{margin-bottom:-6px}
 .bars .cap .p{font-size:13px}
@@ -116,7 +121,13 @@ td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
     <div class="wrap">
       <h2>Tranzacțiile lunii</h2>
       <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Descriere</th><th>Categorie</th><th style="text-align:right">Suma (lei)</th></tr></thead><tbody id="lista"></tbody></table></div>
-      <p class="note">Cheltuielile nu includ transferurile între conturile tale. Categoriile se aleg după numele comerciantului; ce nu recunosc ajunge la „Altele”.</p>
+      <p class="note">Cheltuielile nu includ transferurile între conturile tale. Categoriile se aleg după numele comerciantului; ce nu recunosc ajunge la „Altele”. Dacă schimbi categoria unei tranzacții, toate plățile la același comerciant o urmează, iar pagina ține minte corectura în acest browser.</p>
+      <p class="note"><span id="stare-reguli" role="status"></span> <span id="nr-reguli"></span> <button class="lnk" id="uita" hidden>Uită corecturile</button></p>
+      <details class="panel" style="margin-top:16px"><summary><b>Exportă luna cu categorii (CSV)</b></summary>
+        <p class="note">Copiază textul și lipește-l într-un fișier .csv sau direct în Excel / Google Sheets.</p>
+        <textarea id="export" readonly rows="6" aria-label="CSV cu categorii"></textarea>
+        <p><button class="btn" id="copiaza" style="background:var(--cobalt);color:var(--on)">Copiază</button> <span class="note" id="stare-export" role="status"></span></p>
+      </details>
     </div>
   </section>
   <div id="totaluri" hidden></div>
@@ -230,7 +241,14 @@ function zi(s) {
   if ((m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})/))) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
   return null;
 }
+// Corecturile tale: comerciant → categorie, ținute în browser (dacă stocarea merge).
+let MELE = {};
+try { MELE = JSON.parse(localStorage.getItem("buget-reguli") || "{}") || {}; } catch { MELE = {}; }
+const salveaza = () => { try { localStorage.setItem("buget-reguli", JSON.stringify(MELE)); return true; } catch { return false; } };
+const CATEGORII = [...REGULI.map(r => r[0]), "Altele", "Venituri"];
 function categorie(desc, s) {
+  const mea = MELE[norm(comerciant(desc))];
+  if (mea) return mea;
   if (s > 0) return "Venituri";
   const n = norm(desc);
   for (const [cat, chei] of REGULI) if (chei.some(k => n.includes(" " + k.trim() + (k.endsWith(" ") ? " " : "")))) return cat;
@@ -312,10 +330,34 @@ function arata(luna) {
   const pe = {};
   for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") { const k = comerciant(t.desc); pe[k] = (pe[k] || 0) - t.s; }
   $("top").innerHTML = Object.entries(pe).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<li><span>${esc(k)}</span><span>${lei(v)}</span></li>`).join("") || "<li>Nimic de arătat.</li>";
-  $("lista").innerHTML = tx.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(t => `<tr><td class="d" data-l="Data">${t.d.slice(8)}.${t.d.slice(5, 7)}</td><td data-l="Descriere">${esc(t.desc)}</td><td data-l="Categorie">${esc(t.cat)}</td><td class="s${t.s > 0 ? " plus" : ""}" data-l="Suma">${lei(t.s)}</td></tr>`).join("");
+  $("lista").innerHTML = tx.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(t => `<tr><td class="d" data-l="Data">${t.d.slice(8)}.${t.d.slice(5, 7)}</td><td data-l="Descriere">${esc(t.desc)}</td><td data-l="Categorie"><select class="cat" data-i="${TX.indexOf(t)}" aria-label="Categoria">${CATEGORII.map(c => `<option${c === t.cat ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></td><td class="s${t.s > 0 ? " plus" : ""}" data-l="Suma">${lei(t.s)}</td></tr>`).join("");
+  const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
+  $("export").value = "Data,Descriere,Categorie,Suma\n" + tx.map(t => [t.d, q(t.desc), q(t.cat), t.s.toFixed(2)].join(",")).join("\n");
+  $("nr-reguli").textContent = Object.keys(MELE).length ? `Ai ${Object.keys(MELE).length} ${Object.keys(MELE).length === 1 ? "corectură ținută minte" : "corecturi ținute minte"}.` : "";
+  $("uita").hidden = !Object.keys(MELE).length;
   $("rezultat").dataset.luna = luna;
   $("rezultat").dataset.ready = "1";
 }
+$("lista").addEventListener("change", e => {
+  if (!e.target.matches("select.cat")) return;
+  const t = TX[+e.target.dataset.i]; if (!t) return;
+  MELE[norm(comerciant(t.desc))] = e.target.value;
+  const ok = salveaza();
+  for (const x of TX) x.cat = categorie(x.desc, x.s);
+  arata($("luna").value);
+  $("stare-reguli").textContent = ok ? `„${comerciant(t.desc)}” merge de acum la ${e.target.value.toLowerCase()}.` : `Am mutat „${comerciant(t.desc)}”, dar browserul nu mă lasă să țin minte corectura.`;
+});
+let uitaPas = 0;
+$("uita").addEventListener("click", () => {
+  if (!uitaPas) { uitaPas = 1; $("uita").textContent = "Sigur? Apasă din nou"; return; }
+  uitaPas = 0; MELE = {}; salveaza(); $("uita").textContent = "Uită corecturile";
+  for (const x of TX) x.cat = categorie(x.desc, x.s);
+  arata($("luna").value); $("stare-reguli").textContent = "Am revenit la categoriile automate.";
+});
+$("copiaza").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("export").value); $("stare-export").textContent = "Copiat. Lipește-l într-un fișier .csv sau în Excel."; }
+  catch { $("export").select(); $("stare-export").textContent = "Nu pot copia automat: textul e selectat, apasă Ctrl+C (sau ține apăsat pe telefon)."; }
+});
 function incarca(text, nume) {
   $("rezultat").dataset.ready = "";
   RANDURI = parseCSV(text);

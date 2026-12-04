@@ -71,6 +71,58 @@ function compara(ce, avem, vrem) {
     await page.close();
   }
 
+  // Etapa 3: corectezi o categorie → toate plățile la acel comerciant o urmează, iar regula e ținută minte
+  {
+    const tot = async p => JSON.parse(await p.getAttribute("#totaluri", "data-json"));
+    const pregatit = async (p, f) => {
+      await p.waitForSelector("#rezultat[data-ready='1']");
+      await p.setInputFiles("#fisier", path.join(AICI, "date_test", f));
+      await p.waitForFunction(() => document.getElementById("sursa").textContent.includes(".csv"));
+      await p.selectOption("#luna", "2026-11");
+      await p.waitForFunction(() => document.getElementById("rezultat").dataset.luna === "2026-11");
+    };
+    const page = await browser.newPage();
+    const pe = []; page.on("pageerror", e => pe.push(String(e)));
+    await page.goto(PAGINA);
+    await page.evaluate(() => { try { localStorage.clear(); } catch {} });
+    await pregatit(page, "revolut.csv");
+    const inainte = await tot(page);
+    const sel = page.locator("#lista tr", { hasText: "PAPETARIA ION" }).first().locator("select.cat");
+    await sel.selectOption("Cumpărături");
+    await page.waitForFunction(() => !JSON.parse(document.getElementById("totaluri").dataset.json)["Altele"]);
+    const dupa = await tot(page);
+    const asteptatCump = Math.round((inainte["Cumpărături"] + inainte["Altele"]) * 100) / 100;
+    if (Math.abs(dupa["Cumpărături"] - asteptatCump) > 0.005) erori.push(`corectură: Cumpărături ${dupa["Cumpărături"]}, așteptat ${asteptatCump}`);
+    // Exportul: antet + câte un rând pe tranzacție, cu categoria nouă
+    const exp = await page.inputValue("#export");
+    const nrRanduri = await page.locator("#lista tr").count();
+    if (!exp.startsWith("Data,Descriere,Categorie,Suma\n") || exp.split("\n").length - 1 !== nrRanduri) erori.push("exportul CSV nu are antetul sau numărul de rânduri bun");
+    if (!/PAPETARIA ION[^\n]*,Cumpărături,/.test(exp)) erori.push("exportul nu are categoria corectată");
+    // După reîncărcare, regula se aplică din nou
+    await page.reload();
+    await pregatit(page, "revolut.csv");
+    const reinc = await tot(page);
+    if (reinc["Altele"] || Math.abs(reinc["Cumpărături"] - asteptatCump) > 0.005) erori.push(`după reîncărcare regula nu s-a aplicat: ${JSON.stringify(reinc)}`);
+    // „Uită corecturile” (cu confirmare: două apăsări)
+    await page.click("#uita"); await page.click("#uita");
+    await page.waitForFunction(() => !!JSON.parse(document.getElementById("totaluri").dataset.json)["Altele"]);
+    if (pe.length) erori.push("erori în pagină la corecturi: " + pe.join("; "));
+    await page.close();
+
+    // Fără stocare în browser (de exemplu modul privat): pagina merge, doar fără memorie
+    const fara = await browser.newPage();
+    const pe2 = []; fara.on("pageerror", e => pe2.push(String(e)));
+    await fara.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("stocare blocată"); } }));
+    await fara.goto(PAGINA);
+    await pregatit(fara, "revolut.csv");
+    await fara.locator("#lista tr", { hasText: "PAPETARIA ION" }).first().locator("select.cat").selectOption("Cumpărături");
+    await fara.waitForFunction(() => !JSON.parse(document.getElementById("totaluri").dataset.json)["Altele"]);
+    const mesaj = await fara.textContent("#stare-reguli");
+    if (!mesaj.includes("nu mă lasă")) erori.push("fără stocare, pagina nu spune că nu poate ține minte corectura");
+    if (pe2.length) erori.push("erori în pagină fără stocare: " + pe2.join("; "));
+    await fara.close();
+  }
+
   // Lățimea de telefon: fără scroll orizontal; captură pentru ochi
   const tel = await browser.newPage({ viewport: { width: 375, height: 800 } });
   await tel.goto(PAGINA);
@@ -87,5 +139,5 @@ function compara(ce, avem, vrem) {
   await browser.close();
 
   if (erori.length) { console.log(erori.map(e => "EȘUAT: " + e).join("\n")); process.exit(1); }
-  console.log(`OK: ${Object.keys(ASTEPTAT.fisiere).length} formate × 2 luni: totaluri, abonamente, comparația cu luna trecută; fără cereri în rețea, fără scroll la 375 px.`);
+  console.log(`OK: ${Object.keys(ASTEPTAT.fisiere).length} formate × 2 luni: totaluri, abonamente, comparația cu luna trecută; corecturi ținute minte, export, merge fără stocare; fără cereri în rețea, fără scroll la 375 px.`);
 })();
