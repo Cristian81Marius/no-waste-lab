@@ -285,7 +285,7 @@ function tranzactii(rows, m) {
     let s = m.suma >= 0 ? suma(r[m.suma]) : null;
     if (m.suma < 0) { const de = suma(r[m.debit]), cr = suma(r[m.credit]); s = cr ? Math.abs(cr) : de ? -Math.abs(de) : null; }
     if (m.moneda >= 0 && r[m.moneda] && !/^(ron|lei)$/i.test(r[m.moneda].trim())) { out.straine++; continue; }
-    if (m.stare >= 0 && /revert|declin|fail|cancel|anulat|respins|pending|asteptare/i.test(r[m.stare] || "")) { out.anulate++; continue; }
+    if (m.stare >= 0 && /revert|declin|fail|cancel|anulat|respins|pending|asteptare/.test(norm(r[m.stare]))) { out.anulate++; continue; }
     if (!d || s === null) { if (r.some(c => c)) { out.sarite++; out.exemplu ||= r.filter(c => c).slice(0, 3).join(" · ").slice(0, 80); } continue; }
     if (s === 0) continue;
     const desc = r[m.desc] || "";
@@ -296,18 +296,22 @@ function tranzactii(rows, m) {
 
 // Numele comerciantului: până la prima virgulă, fără cuvintele generice ale băncii de la început
 // („Plata la POS non-BT cu card VISA 4111”, date), apoi până la primul cuvânt cu cifre. Cel mult 4 cuvinte.
-const GENERICE = new Set(["plata", "plată", "la", "pos", "non-bt", "nonbt", "non", "bt", "cu", "card", "visa", "mastercard", "maestro", "cumparare", "cumpărare", "comerciant", "tid", "epos", "online", "incasare", "încasare", "tranzactie", "tranzacție", "-"]);
+const GENERICE = new Set(["plata", "plată", "plati", "plăți", "la", "pos", "non-bt", "nonbt", "non", "bt", "cu", "card", "visa", "mastercard", "maestro",
+  "cumparare", "cumpărare", "comerciant", "tid", "epos", "online", "incasare", "încasare", "tranzactie", "tranzacție", "transfer", "catre", "către",
+  "ordin", "de", "nr", "factura", "factură", "ref", "iban", "-"]);
 function comerciant(desc) {
   const d = String(desc).split(",")[0];
   const w = d.split(/\s+/).filter(Boolean);
+  // 1. Sar prefixul: cuvinte generice și orice cuvânt cu cifre (card, dată, TID:…, IBAN, REF:…, nr. factură).
   let i = 0;
-  while (i < w.length && (GENERICE.has(w[i].toLowerCase()) || !/\p{L}/u.test(w[i]))) i++;   // prefixe, numere de card, date
+  while (i < w.length && (GENERICE.has(w[i].toLowerCase().replace(/[:.]+$/, "")) || /\d/.test(w[i]))) i++;
+  // 2. Iau cuvintele până la primul cu cifre (filiala, referința), cel mult 4.
   const out = [];
-  for (const x of w.slice(i, i + 4)) {
-    if (/\d/.test(x)) { if (!out.length) out.push((x.match(/^[\p{L}.*&'-]+/u) || [""])[0].replace(/[.*&'-]+$/, "")); break; }
-    out.push(x);
-  }
-  return out.join(" ").trim() || d.trim();
+  for (const x of w.slice(i, i + 4)) { if (/\d/.test(x)) break; out.push(x); }
+  if (out.length) return out.join(" ");
+  // 3. N-a rămas niciun cuvânt (de exemplu „BOLT.EU/O/2611”): literele de la începutul primului cuvânt cu litere.
+  const cu = w.find(x => /\p{L}/u.test(x) && !GENERICE.has(x.toLowerCase().replace(/[:.]+$/, "")));
+  return cu ? (cu.match(/^[\p{L}.*&'-]+/u) || [cu])[0].replace(/[.*&'-]+$/, "") || d.trim() : d.trim();
 }
 // Plăți care se repetă: același comerciant în cel puțin 2 luni, cel mult 2 pe lună, sumă în ±3%,
 // toate în aceeași săptămână a lunii (30 și 2 sunt aproape). Fără transferuri și retrageri de numerar.

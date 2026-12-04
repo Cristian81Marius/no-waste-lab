@@ -52,7 +52,10 @@ Transferurile și retragerile de numerar nu intră aici. Un abonament care s-a s
 
 **Ce lasă deoparte pagina, și spune asta sub titlu:**
 - tranzacțiile în altă monedă decât lei;
-- rândurile fără o dată sau o sumă citibilă (de exemplu rândurile de total).
+- rândurile fără o dată sau o sumă citibilă (de exemplu rândurile de total);
+- tranzacțiile anulate sau în așteptare, când extrasul are o coloană de stare (State, Stare, Status).
+
+La alegerea manuală, pagina acceptă o singură coloană de sumă, cu minus la plăți. Dacă banca are coloane separate pentru debit și credit cu un antet necunoscut, redenumește-le „Debit” și „Credit” în Excel înainte să exporți.
 
 Comisioanele trecute separat (de exemplu coloana „Fee” la Revolut) nu se adună.
 

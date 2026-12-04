@@ -53,3 +53,9 @@ Mărunțișuri rezolvate:
 - „31.02” și orele („10:05:26”) nu mai trec drept date.
 
 Toate au teste.
+
+## 5 decembrie 2026, runda 3
+
+Verdict: etapele 1, 2 și 5 **ok**; etapa 3 **probleme**. Un cod după prefixul băncii (TID:…, IBAN, nr. factură, REF:…) dădea același nume la comercianți diferiți, așa că o corectură îi muta pe toți.
+
+Reparat: prefixul sare și cuvintele cu cifre, la cuvintele generice s-au adăugat „transfer”, „către”, „ordin”, „nr”, „factură”, „ref” și „iban”, iar prefixul de litere („BOLT.EU”) se folosește doar când nu rămâne niciun cuvânt. Starea tranzacției se compară fără diacritice („În așteptare”). README: tranzacțiile anulate și sfatul pentru debit/credit la antet necunoscut. Toate cazurile au teste.
