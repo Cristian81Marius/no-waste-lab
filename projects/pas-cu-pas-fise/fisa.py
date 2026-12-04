@@ -28,6 +28,8 @@ LUNI = ["", "ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie
 # ---------------------------------------------------------------- date
 
 def _randuri(tabel):
+    if not tabel:
+        return []                      # tab gol, fără antet
     antet, *rest = tabel
     return [dict(zip(antet, r + [""] * (len(antet) - len(r)))) for r in rest if any(r)]
 
@@ -47,7 +49,10 @@ def _num(x):
 
 
 def _data(s):
-    return date.fromisoformat(str(s)[:10])
+    s = str(s).strip()
+    if len(s) >= 10 and s[2] == "." and s[5] == ".":      # zz.ll.aaaa
+        return date(int(s[6:10]), int(s[3:5]), int(s[0:2]))
+    return date.fromisoformat(s[:10])
 
 
 def perioada_anterioara(de, pana):
@@ -110,11 +115,14 @@ def calculeaza(date_json, copil, de, pana, cu_comparatie=True):
         if b["stare"] in ("trecut", "test_trimis") and b["bloc_id"] in in_perioada and not eval_initiala(b["bloc_id"])
     ]
     evaluari = [b["materie"] for b in blocuri if eval_initiala(b["bloc_id"]) and b["bloc_id"] in in_perioada]
-    activ = [
-        {"titlu": b["titlu"], "zi": _int(b["zi_progres"]), "zile": _int(b["zile"])}
-        for b in sorted(blocuri, key=lambda b: _int(b["ordine"])) if b["stare"] == "activ"
-    ]
-    urmeaza = [b["titlu"] for b in sorted(blocuri, key=lambda b: _int(b["ordine"])) if b["stare"] == "nou"][:3]
+    def titlu_afisat(b):
+        # Evaluările de început au uneori titluri ca „Diagnostic: …”; pe fișă apar neutru.
+        return f"Evaluarea de început ({b['materie'].lower()})" if eval_initiala(b["bloc_id"]) else b["titlu"]
+
+    in_ordine = sorted(blocuri, key=lambda b: _int(b["ordine"]))
+    activ = [{"titlu": titlu_afisat(b), "zi": _int(b["zi_progres"]), "zile": _int(b["zile"])}
+             for b in in_ordine if b["stare"] == "activ"]
+    urmeaza = [titlu_afisat(b) for b in in_ordine if b["stare"] == "nou"][:3]
 
     rezultat = {
         "copil": copil,
@@ -294,10 +302,14 @@ def main():
     a = ap.parse_args()
     dj = json.load(open(a.date, encoding="utf-8"))
     de, pana = date.fromisoformat(a.de), date.fromisoformat(a.pana)
-    copii = cursanti_activi(dj, de, pana) if a.toti else [a.copil]
-    if not copii or copii == [None]:
+    if not a.toti and not a.copil:
         sys.exit("Alege --copil sau --toti.")
+    copii = cursanti_activi(dj, de, pana) if a.toti else [a.copil]
+    if not copii:
+        sys.exit("Niciun cursant n-a lucrat în perioada aleasă; nu am ce fișe să fac.")
     for c in copii:
+        if c not in dj.get("nume", {}):
+            print(f"ATENȚIE: „{c}” nu are prenume în „nume”; pe fișă apare „{c.capitalize()}”.", file=sys.stderr)
         r = calculeaza(dj, c, de, pana)
         h, p = scrie(r, a.out, pdf=not a.fara_pdf)
         print(f"{r['nume']}: {p or h}")

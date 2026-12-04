@@ -18,19 +18,21 @@ Cere-i lui Claude, într-un chat cu acces la Google Sheets și Google Drive:
 
 Claude urmează pașii de mai jos.
 
-1. **Citește din Sheet, doar citire.** ID-ul Sheet-ului e în skill-ul `pas-cu-pas-plan-adaptiv`. Intervalele:
+1. **Citește din Sheet, doar citire.** ID-ul Sheet-ului e în skill-ul `pas-cu-pas-plan-adaptiv` („Ce știi dinainte”). Intervalele:
    - `Analiza!A1:Q400` → „sesiuni”;
    - `Analiza!X1:AL300` → „blocuri”;
    - `Teste!A1:I200` → „teste”, fără coloana `poze`.
-   Le pune într-un JSON, cu aceeași structură ca `date_test.json`, plus `nume` (prenumele cursanților) și `text_mare`. Fișierul stă în directorul temporar al sesiunii, **nu** în repo.
-2. **Face fișele:**
+   Le pune într-un JSON (`date_reale.json`), cu aceeași structură ca `date_test.json`, plus două câmpuri:
+   - `nume`: prenumele pentru fiecare cod de cursant (`sora`, `frate`, `ilie`, `cristi`), din lista „Cursanți” a aceluiași skill. Fără ele, pe fișă apare codul (de exemplu „Sora”), iar `fisa.py` dă un avertisment;
+   - `text_mare`: codurile cursanților pentru care skill-ul cere „text mare”.
+   Fișierul stă în directorul temporar al sesiunii (de exemplu `$TMP/pcp/`), **nu** în repo: sunt date despre minori.
+2. **Face fișele** în același director temporar:
    ```
-   pip install --break-system-packages playwright   # dacă lipsește; în mediul cloud e deja instalat
-   python3 fisa.py DATE.json --toti --de 2026-12-01 --pana 2026-12-31 --out fise
+   python3 fisa.py $TMP/pcp/date_reale.json --toti --de 2026-12-01 --pana 2026-12-31 --out $TMP/pcp/fise
    ```
-   `--toti` face fișe pentru toți cursanții cu cel puțin o sesiune în perioadă. Pentru unul singur: `--copil sora`. Pentru o lună întreagă, comparația se face cu luna trecută; pentru altă perioadă, cu perioada de aceeași lungime de dinainte.
-3. **Verifică.** Fiecare PDF are o pagină (`pdfinfo`). La fiecare fișă, compară 3 cifre cu Sheet-ul.
-4. **Urcă PDF-urile** în folderul agentului Pas cu Pas din Drive (`create_file`, cu `disableConversionToGoogleType: true`). Nu le pune în repo sau în panou.
+   `--toti` face fișe pentru toți cursanții cu cel puțin o sesiune în perioadă. Pentru unul singur: `--copil sora`. Pentru o lună întreagă, comparația se face cu luna calendaristică trecută; pentru altă perioadă, cu perioada de aceeași lungime de dinainte. Playwright și Chromium sunt deja în mediul cloud.
+3. **Verifică.** Fiecare PDF are o pagină (`pdfinfo`). La fiecare fișă, compară 3 cifre cu rândurile din `Analiza!A:Q`. Atenție: procentele de pe fișă includ și exercițiile extra, deci diferă de `Analiza!AN:AY`, unde sunt doar lecțiile.
+4. **Urcă PDF-urile** în folderul agentului Pas cu Pas din Drive, `1VrZuHLrWCR_ShsC-3m5R1hwpM8uMApzF` (`create_file`, `contentMimeType: application/pdf`, `disableConversionToGoogleType: true`). Nu pune în repo sau în panou fișele, cifrele sau linkurile lor.
 
 ## Teste
 

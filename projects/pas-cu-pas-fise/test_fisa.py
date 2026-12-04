@@ -61,6 +61,26 @@ fara = fisa.calculeaza(dj, "ana", date(2026, 11, 1), date(2026, 11, 30), cu_comp
 if "Față de data trecută" in fisa.html_fisa(fara):
     ERORI.append("coloana de comparație apare fără date")
 
+# Evaluările de început nu apar cu titlul lor („Diagnostic: …”) la „Acum lucrezi la” și „Urmează”
+import copy
+dj2 = copy.deepcopy(dj)
+dj2["blocuri"].append(["ana", "7", "a-eval-rom", "1", "Diagnostic: de unde pornim", "Română", "1", "FALSE", "10", "900", "activ", "0", "", "1", "9"])
+dj2["blocuri"].append(["ana", "0", "a-eval-eng", "1", "Diagnostic: engleză", "Engleză", "1", "FALSE", "10", "900", "nou", "0", "", "1", "10"])
+r3 = fisa.calculeaza(dj2, "ana", date(2026, 11, 1), date(2026, 11, 30))
+h3 = fisa.html_fisa(r3)
+if "Diagnostic" in h3:
+    ERORI.append("fișa afișează titlul unei evaluări de început („Diagnostic: …”)")
+egal("evaluare activă, afișată neutru", r3["activ"][-1]["titlu"], "Evaluarea de început (română)")
+egal("evaluare nouă, prima în „Urmează”", r3["urmeaza"][0], "Evaluarea de început (engleză)")
+
+# Cazuri-limită: tab gol, date în format zz.ll.aaaa
+dj3 = copy.deepcopy(dj)
+dj3["teste"] = []
+dj3["sesiuni"] = [dj3["sesiuni"][0]] + [[("10.11.2026" if i == 0 else x) for i, x in enumerate(rr)] for rr in dj3["sesiuni"][1:] if rr[0] == "2026-11-10"]
+r4 = fisa.calculeaza(dj3, "ana", date(2026, 11, 1), date(2026, 11, 30))
+egal("date zz.ll.aaaa", r4["zile_lucru"], 1)
+egal("fără teste", r4["teste"], [])
+
 # Text mare: baza de 16 pt
 if ".mare { --base: 16pt; }" not in fisa.CSS:
     ERORI.append("textul mare nu mai e 16 pt")
