@@ -9,6 +9,7 @@ Agenții:
 - A2 Analist (`.claude/skills/analist`) – seara, luni–joi: plan pentru ideile aprobate.
 - A3 Constructor + A4 Revizor (în lucru) – în fereastra de consum.
 - A5 Antrenor (în lucru) – îmbunătățește skill-urile din istoric și feedback.
+- A6 Fabrica de repo-uri (`.claude/skills/fabrica-repo`) – la cerere: creează repo-uri private `nw-<slug>`, într-un mediu cloud separat, cu un token care poate doar să creeze repo-uri.
 
 Toate rulările folosesc Opus 5.5 cu efort medium. Efort mai mare doar pentru un pas care chiar o cere (o decizie de arhitectură grea), notat în jurnal.
 
@@ -24,6 +25,8 @@ Colecții:
 - `ideas/{id}`: title, summary, usefulness, category, effort, sessions_estimate, tools, access_needed, first_milestone, why, status, source (`agent` / `tu`), feedback, feedback_ts, decided_ts, project_slug, plan_url, milestones_total, milestones_done, progress_pct, week, ts.
 - `prefs/{id}`: text, kind (`vreau` / `evit`), active (bifa „ține cont”), ts.
 - `runs/{id}`: agent, status, summary, ts.
+- `repo_requests/{nume}`: name, description, project_slug, idea_id, status (`cerut` / `creat` / `exista` / `respins` / `eroare`), source (`analist` / `api` / `tu`), url, error, done_ts, ts.
+- În `config/main` mai există `factory_trigger_id`: id-ul taskului programat al fabricii de repo-uri.
 
 Statusurile unei idei: `propusa` → `aprobata` / `respinsa` → `in_analiza` → `necesita_acces` ⇄ `acces_rezolvat` → `pregatita` → `in_lucru` → `in_review` → `gata` (sau `pauza`).
 

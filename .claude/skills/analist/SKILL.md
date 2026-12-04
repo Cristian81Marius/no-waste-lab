@@ -40,6 +40,12 @@ Verifică dacă ce scrie în `access_needed` e acum disponibil: repo-ul se poate
      Prima etapă dă deja ceva folosibil. Ultima etapă e predarea: README și instrucțiuni de folosire.
    - `HANDOFF.md`: „Următorul pas: etapa 1 – …”, contextul minim și capcanele cunoscute.
 5. Fă commit și push pe `main` în `no-waste-lab`, doar cu fișierele din `projects/<slug>/`.
+5b. **Dacă proiectul are nevoie de un repo separat:**
+   - Alege un repo separat doar pentru o aplicație care se publică sau se instalează singură, sau pentru un proiect mare. Tot restul stă în `no-waste-lab/projects/<slug>/`.
+   - Numele repo-ului este `nw-<slug>`.
+   - Scrie cererea în panou, ca `repo_requests/nw-<slug>`, cu câmpurile `name`, `description` (o propoziție), `project_slug`, `idea_id`, `status: "cerut"`, `source: "analist"` și `ts`.
+   - Citește `factory_trigger_id` din `config/main`. Dacă există, pornește fabrica cu `fire_trigger` (conectorul Claude Code Remote), cu `trigger_id` = acea valoare și textul „Procesează cererile din repo_requests.”. Până la creare, trece în `access_needed` „repo-ul nw-<slug> (cerut la fabrică)”.
+   - Dacă `factory_trigger_id` lipsește, trece în `access_needed`: „creează repo-ul privat nw-<slug> pe GitHub”.
 6. Actualizează ideea în panou:
    - `project_slug`;
    - `plan_url` = `https://github.com/Cristian81Marius/no-waste-lab/blob/main/projects/<slug>/plan.md`;
