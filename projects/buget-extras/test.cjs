@@ -71,6 +71,39 @@ function compara(ce, avem, vrem) {
     await page.close();
   }
 
+  // Cazurile-limită găsite la review: sume, date, categorii, numele comerciantului
+  {
+    const p = await browser.newPage();
+    await p.goto(PAGINA);
+    await p.waitForSelector("#rezultat[data-ready='1']");
+    const r = await p.evaluate(() => {
+      const b = window.__buget;
+      return {
+        sume: ["1.234,56", "-1.234,56", "1,234.56", "12,5", "1.234", "-1.234", "−45,00", "45,00-", "(45,00)", "7200"].map(b.suma),
+        date: ["03.11.2026", "3/11/2026", "2026-11-03 10:00", "04.11.26", "2026/11/03", "03 nov 2026", "3 noiembrie 2026", "11/25/2026", "32.01.2026"].map(b.zi),
+        cat: ["DONATIE PAROHIA", "DIGITALNET SRL", "PROFIT CONSULT", "CORAL CAFE", "ATMOSFERA SRL", "FARMACIE TEI", "BOLT FOOD", "MOL ROMANIA 12", "APPLE.COM/BILL", "DONA FARMACIE", "H&M 120", "DR. MAX", "ASOC PROPRIETARI BL 4"].map(d => b.categorie(d, -10)),
+        com: ["Plata la POS non-BT cu card VISA 4111 KAUFLAND BUCURESTI", "Cumparare POS 03/10/2026 PAPETARIA ION", "NETFLIX.COM AMSTERDAM, ref. 2026", "SPOTIFY P2A3B4C5", "Plată la comerciant OMV 4021 PIPERA"].map(b.comerciant),
+        sep: b.parseCSV('Data;Descriere;Suma\n03.11.2026;"KAUFLAND, BUCURESTI, SECTOR 3";-45,00\n04.11.2026;"LIDL, SECTOR 1";-12,00\n').map(r => r.length),
+      };
+    });
+    const eq = (ce, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) erori.push(`${ce}: ${JSON.stringify(a)} ≠ ${JSON.stringify(b)}`); };
+    eq("sume", r.sume, [1234.56, -1234.56, 1234.56, 12.5, 1234, -1234, -45, -45, -45, 7200]);
+    eq("date", r.date, ["2026-11-03", "2026-11-03", "2026-11-03", "2026-11-04", "2026-11-03", "2026-11-03", "2026-11-03", null, null]);
+    eq("categorii", r.cat, ["Altele", "Altele", "Altele", "Altele", "Altele", "Sănătate", "Restaurante și livrări", "Transport", "Abonamente", "Sănătate", "Cumpărături", "Sănătate", "Utilități"]);
+    eq("comercianți", r.com, ["KAUFLAND BUCURESTI", "PAPETARIA ION", "NETFLIX.COM AMSTERDAM", "SPOTIFY", "OMV PIPERA"]);
+    eq("separator cu virgule în ghilimele", r.sep, [3, 3, 3]);
+    // Un fișier care nu e CSV: mesaj clar, datele rămân
+    await p.setInputFiles("#fisier", { name: "extras.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\u0000\u0001binar") });
+    await p.waitForSelector("#eroare:not([hidden])");
+    // Rândul în EUR din Revolut e lăsat deoparte și spus
+    await p.setInputFiles("#fisier", path.join(AICI, "date_test", "revolut.csv"));
+    await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("altă monedă"));
+    // Rândul de total din BT e sărit și spus
+    await p.setInputFiles("#fisier", path.join(AICI, "date_test", "bt_pos.csv"));
+    await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("Am sărit 1 rând"));
+    await p.close();
+  }
+
   // Etapa 3: corectezi o categorie → toate plățile la acel comerciant o urmează, iar regula e ținută minte
   {
     const tot = async p => JSON.parse(await p.getAttribute("#totaluri", "data-json"));
@@ -108,6 +141,22 @@ function compara(ce, avem, vrem) {
     await page.waitForFunction(() => !!JSON.parse(document.getElementById("totaluri").dataset.json)["Altele"]);
     if (pe.length) erori.push("erori în pagină la corecturi: " + pe.join("; "));
     await page.close();
+
+    // Pe formatul BT, corectura din octombrie se aplică și în noiembrie (cheia nu include prefixul sau data)
+    const bt = await browser.newPage();
+    await bt.goto(PAGINA);
+    await bt.evaluate(() => { try { localStorage.clear(); } catch {} });
+    await pregatit(bt, "bt_pos.csv");
+    await bt.selectOption("#luna", "2026-10");
+    await bt.waitForFunction(() => document.getElementById("rezultat").dataset.luna === "2026-10");
+    await bt.locator("#lista tr", { hasText: "PAPETARIA ION" }).first().locator("select.cat").selectOption("Cumpărături");
+    await bt.selectOption("#luna", "2026-11");
+    await bt.waitForFunction(() => document.getElementById("rezultat").dataset.luna === "2026-11");
+    if ((await tot(bt))["Altele"]) erori.push("formatul BT: corectura din octombrie nu s-a aplicat în noiembrie");
+    const topBt = await bt.locator("#top li").count();
+    if (topBt < 5) erori.push("formatul BT: „Unde ai cheltuit cel mai mult” are prea puțini comercianți (prefixul băncii nu e scos)");
+    await bt.evaluate(() => { try { localStorage.clear(); } catch {} });
+    await bt.close();
 
     // Fără stocare în browser (de exemplu modul privat): pagina merge, doar fără memorie
     const fara = await browser.newPage();

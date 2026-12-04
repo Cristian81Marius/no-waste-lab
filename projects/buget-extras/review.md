@@ -1,0 +1,34 @@
+# Review – buget din extras
+
+## 5 decembrie 2026, runda 1 (revizor separat)
+
+Criteriile din plan erau îndeplinite la etapele 1, 2, 3 și 5. Revizorul a găsit probleme pe care testele nu le prindeau:
+- **Etapa 1.**
+  - Separatorul era ales greșit când descrierile aveau virgule între ghilimele, și atunci cifrele ieșeau false.
+  - Rândurile cu o dată nerecunoscută dispăreau fără niciun mesaj.
+  - Lunile invalide erau acceptate.
+  - Antetul nu era găsit când avea rânduri de titlu deasupra.
+  - Cuvintele-cheie scurte se potriveau greșit („atm” în „atmosfera”, „dona” în „donatie”).
+- **Etapa 2:** ok. Sugestii: zilele să fie socotite peste capătul lunii, iar retragerile de numerar să nu intre la plățile repetate.
+- **Etapa 3.** Numele comerciantului (cheia corecturii) se oprea la prefixele băncii („Plata la POS non-BT cu card VISA 4111 …”). Așa, o corectură muta și alți comercianți.
+- **Etapa 5.**
+  - Pașii Revolut sunt oficiali, nu „negăsiți”.
+  - README-ul spunea că pagina nu trimite nimic, dar la deschidere încarcă fonturile.
+  - Fereastra „±6 zile” era descrisă greșit.
+
+Reparat de constructor:
+- separatorul se numără în afara ghilimelelor;
+- data, descrierea și suma trebuie să fie coloane diferite;
+- datele se validează și se citesc și cu an din 2 cifre, în formatul aaaa/ll/zz și cu luna în litere;
+- sume cu minus la final sau între paranteze, iar „-1.234” e citit ca mii;
+- rândurile sărite și tranzacțiile în altă monedă sunt spuse sub titlu;
+- antetul e primul rând cu cele mai multe coloane;
+- la alegerea manuală, pagina ghicește singură coloanele;
+- cheile de cel mult 5 litere se caută doar ca un cuvânt întreg; am adăugat „farmacie” și „asoc proprietari”;
+- numele comerciantului se ia fără prefixele băncii și fără cuvintele cu cifre;
+- la plățile repetate, zilele se socotesc peste capătul lunii și nu mai intră numerarul;
+- exportul pune `'` în fața formulelor;
+- un fișier care nu e CSV primește un mesaj clar;
+- eticheta din listă nu se mai rupe pe telefon, iar banda de sus are contrast mai bun în tema întunecată;
+- format nou în teste (stil BT, cu prefixe POS, virgule în ghilimele, rând de total) și cazurile-limită de mai sus;
+- README corectat: pașii Revolut (din pagina oficială), limitele BCR, fonturile, ce lasă deoparte pagina.

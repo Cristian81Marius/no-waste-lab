@@ -6,6 +6,7 @@
 
 ## Unelte
 - HTML și JavaScript simplu, fără framework. Parser CSV: PapaParse de pe cdnjs, cu versiune fixă.
+  *Modificat la execuție:* am scris un parser propriu, de câteva rânduri, ca pagina să nu depindă de nicio bibliotecă externă și să meargă fără rețea.
 - Teste cu Playwright (preinstalat în mediul cloud): încarcă pagina, încarcă CSV-urile fictive și compară totalurile.
 - Date de test: CSV-uri fictive generate în cod, după structura publică a extraselor de la BT, BCR, ING și Revolut. Nu se folosesc date reale.
 

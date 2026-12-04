@@ -62,6 +62,7 @@ def tranzactii(seed):
                         "cat": cat, "suma": float(s)})
         d, c, s, zi = TRANSFER_PROPRIU
         out.append({"zi": (an, luna, zi), "desc": d, "cat": c, "suma": -float(s)})
+        out.append({"zi": (an, luna, 27), "desc": "PAPETARIA ION SRL", "cat": "Altele", "suma": -round(rnd.uniform(10, 40), 2)})
     out.sort(key=lambda t: t["zi"])
     return out
 
@@ -93,7 +94,8 @@ def main():
             y, m, d = t["zi"]
             f.write(f"CARD_PAYMENT,Current,{y}-{m:02d}-{d:02d} 10:15:00,{y}-{m:02d}-{d:02d} 18:40:12,"
                     f"{t['desc']},{t['suma']:.2f},0.00,RON,COMPLETED,1000.00\r\n")
-    rezultat["revolut.csv"] = asteptat(tr)
+        f.write("CARD_PAYMENT,Current,2026-11-21 10:00:00,2026-11-21 10:00:00,AMAZON DE,-49.90,0.00,EUR,COMPLETED,10.00\r\n")
+    rezultat["revolut.csv"] = asteptat(tr)   # rândul în EUR nu intră în totaluri
 
     # 2. Bancă românească: rânduri înainte de antet, „;”, debit/credit separate, „1.234,56”, Windows-1250
     tr = tranzactii(2)
@@ -117,6 +119,23 @@ def main():
             semn = "-" if t["suma"] < 0 else ""
             f.write(f'"{d:02d}/{m:02d}/{y}","{t["desc"]}, ref. {y}{m:02d}{d:02d}","{semn}{ro(t["suma"])}"\r\n')
     rezultat["ghilimele.csv"] = asteptat(tr)
+
+    # 3b. BT: virgulă, descrieri între ghilimele cu virgule, prefixe „Plata la POS non-BT cu card VISA 4111”,
+    #     date în descriere, coloana „Data valuta”, rânduri de total la final (de sărit)
+    tr = tranzactii(5)
+    with open(os.path.join(OUT, "bt_pos.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write("Data tranzactie,Data valuta,Descriere,Referinta tranzactiei,Debit,Credit,Sold contabil\r\n")
+        for i, t in enumerate(tr):
+            y, m, d = t["zi"]
+            if t["suma"] < 0:
+                pref = f"Cumparare POS {d:02d}/{m:02d}/{y} " if i % 3 == 0 else "Plata la POS non-BT cu card VISA 4111 "
+                desc = f'"{pref}{t["desc"]}, BUCURESTI, RO"'
+                deb, cre = f'"{-t["suma"]:,.2f}"', ""
+            else:
+                desc, deb, cre = f'"Incasare {t["desc"]}"', "", f'"{t["suma"]:,.2f}"'
+            f.write(f"{d:02d}.{m:02d}.{y},{d:02d}.{m:02d}.{y},{desc},REF{i:05d},{deb},{cre},\r\n")
+        f.write('Rulaj total,,,,,,\r\n')
+    rezultat["bt_pos.csv"] = asteptat(tr)
 
     # 4. Antet necunoscut: coloanele se aleg manual (data = C2, descriere = C3, sumă = C4)
     tr = tranzactii(4)

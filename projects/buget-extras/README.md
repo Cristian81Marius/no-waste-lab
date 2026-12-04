@@ -9,7 +9,7 @@ Pagina: https://claude.ai/artifact/8dUV9QoJpv6SwadAprqv2V
 - **veniturile, ce rămâne** și ce ai mutat în alte conturi tale;
 - **unde ai cheltuit cel mai mult** și lista tuturor tranzacțiilor.
 
-Fișierul se citește **doar în browserul tău**: pagina nu trimite nimic nicăieri (testul verifică asta).
+Fișierul se citește **doar în browserul tău** și nu pleacă nicăieri; testul verifică asta. La deschidere, pagina încarcă doar fonturile (de la Google Fonts).
 
 ## Cum o folosești
 
@@ -25,13 +25,15 @@ Dacă pagina nu recunoaște coloanele fișierului, îți cere să alegi care e d
 
 Pașii diferă de la o bancă la alta și se schimbă des. Ce am putut verifica pe 5 decembrie 2026:
 
-- **BCR – George (web):** manualul George Web spune că din contul tău → **Extrase de cont** → „Generează” poți alege **CSV** (sau PDF). Din **Istoric tranzacții** există și butonul **„Exportă”**, dar manualul nu spune în ce formate.
-- **Banca Transilvania, Revolut, ING și altele:** n-am găsit pași oficiali clari pentru export CSV. În aplicație, caută **„Extras”**, **„Export”** sau **„Descarcă”** la cont și alege **CSV** sau **Excel**.
+- **BCR, George (web):** după manualul George Web, din cont → **Extrase de cont** → **Generează** → alegi intervalul și formatul **CSV** (sau PDF). Un extras acoperă cel mult 90 de zile, până la 12 luni în urmă. Din **Istoric tranzacții** există și butonul **„Exportă”**, dar manualul nu spune în ce formate.
+- **Revolut:** după pagina de ajutor Revolut: **Home** → sub sold, **Accounts** → alegi moneda → **More (…)** → **Statement** → perioada, **Excel** → **Generate**. Revolut nu dă CSV direct, ci Excel: salvează-l ca CSV (pasul de mai jos).
+- **Banca Transilvania, ING și altele:** n-am găsit pași oficiali clari. În aplicație, caută la cont **„Extras”**, **„Export”** sau **„Descarcă”** și alege **CSV** sau **Excel**.
 - **Dacă banca îți dă Excel (.xlsx):** deschide-l în Excel sau Google Sheets → Fișier → Salvează ca / Descarcă → **CSV**. Apoi încarcă CSV-ul.
 - **Dacă banca îți dă doar PDF:** pagina nu-l citește încă. Etapa opțională 4 adaugă citirea PDF-ului pentru banca ta dacă trimiți un extras exemplu cu numele și sumele modificate.
 
 Formatele încercate în teste (date fictive):
-- Revolut (virgulă, sumă cu semn, dată cu oră);
+- Revolut (virgulă, sumă cu semn, dată cu oră, un rând în EUR lăsat deoparte);
+- un extras în stil BT: descrieri cu virgule între ghilimele, prefixe „Plata la POS non-BT cu card VISA…” și un rând de total la final;
 - o bancă românească cu rânduri înainte de antet, debit și credit separate, sume „1.234,56” și codare Windows-1250;
 - un fișier cu ghilimele;
 - un fișier cu antet necunoscut.
@@ -44,7 +46,15 @@ Se aleg după numele comerciantului, de exemplu: Kaufland, Lidl → Alimente; OM
 - același comerciant în cel puțin două luni;
 - cel mult două plăți pe lună;
 - suma la ±3%;
-- ziua lunii la ±6 zile.
+- toate plățile în aceeași săptămână a lunii (30 și 2 se socotesc apropiate).
+
+Transferurile și retragerile de numerar nu intră aici. Un abonament care s-a scumpit sau o plată cu sume diferite în fiecare lună (de exemplu iCloud împreună cu alte cumpărături Apple) poate scăpa.
+
+**Ce lasă deoparte pagina, și spune asta sub titlu:**
+- tranzacțiile în altă monedă decât lei;
+- rândurile fără o dată sau o sumă citibilă (de exemplu rândurile de total).
+
+Comisioanele trecute separat (de exemplu coloana „Fee” la Revolut) nu se adună.
 
 ## Pentru dezvoltare
 

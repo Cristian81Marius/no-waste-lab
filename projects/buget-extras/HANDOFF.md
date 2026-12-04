@@ -19,7 +19,7 @@ Făcut: etapele 1, 2, 3 și 5 (în review); etapa 4 (PDF) e sărită până vine
 
 - Etapa 5: README (ce face, cum se folosește, cum scoți CSV-ul din bancă, regulile).
 
-Următorul pas: revizorul verifică etapele 1, 2, 3 și 5. Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
+Review runda 1: probleme reparate (vezi `review.md`). Următorul pas: runda 2 de review pe etapele 1, 2, 3 și 5. Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
 
 Context:
 - Republicarea: același `file_path` (`projects/buget-extras/index.html`) cu unealta Artifact păstrează URL-ul.
