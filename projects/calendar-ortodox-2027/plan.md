@@ -1,6 +1,6 @@
 # Plan – calendarul ortodox 2027
 
-## [ ] Etapa 1 – Sărbătorile și posturile 2027 în `.ics`
+## [x] Etapa 1 – Sărbătorile și posturile 2027 în `.ics`
 **Livrabil:** `generator.py` și `calendar-ortodox-2027.ics` cu sărbătorile mari (fixe și mobile), cele patru posturi (ca evenimente de mai multe zile) și zilele de post de o zi.
 **Criterii de acceptare:**
 - `python3 test_calendar.py` trece: Paști 2.05, Florii 25.04, Înălțarea 10.06, Rusalii 20.06, Postul Mare de la 15.03, Postul Adormirii 1–14.08, Postul Crăciunului 15.11–24.12;
