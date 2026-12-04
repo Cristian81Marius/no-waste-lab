@@ -1,0 +1,29 @@
+# Plan – buget din extras
+
+## [ ] Etapa 1 – Pagina care citește CSV-ul și arată totalurile pe categorii
+**Livrabil:** `index.html` publicat ca artefact. Încarci un CSV, pagina recunoaște coloanele (sau le alegi tu) și arată totalurile lunii pe categorii, plus lista tranzacțiilor.
+**Criterii de acceptare:**
+- `node test.mjs` (Playwright) trece: pentru fiecare CSV fictiv din `date_test/`, totalurile pe categorii de pe pagină sunt egale cu cele din `date_test/asteptat.json`;
+- un CSV cu antet necunoscut se poate folosi după ce alegi coloanele;
+- pagina nu face nicio cerere în rețea după ce s-a încărcat (testul ascultă cererile);
+- arată bine la 375 px lățime (captură de ecran).
+
+## [ ] Etapa 2 – Abonamentele și comparația cu luna trecută
+**Livrabil:** secțiunea „Se repetă lunar” (comerciant, sumă, ultima dată) și comparația pe categorii cu luna anterioară, când CSV-ul are mai multe luni.
+**Criterii de acceptare:**
+- pe datele de test, toate abonamentele plantate sunt găsite și niciuna dintre cumpărăturile obișnuite nu e marcată abonament;
+- diferențele față de luna trecută sunt calculate corect (test).
+
+## [ ] Etapa 3 – Categorii corectabile și export
+**Livrabil:** muți o tranzacție în altă categorie, iar pagina ține minte regula pentru acel comerciant (în browser). Exportul CSV are categoriile puse.
+**Criterii de acceptare:**
+- după reîncărcarea paginii, regula se aplică din nou (test);
+- pagina merge și fără stocare în browser (de exemplu, în modul privat), doar fără memorie.
+
+## [ ] Etapa 4 (opțională) – Extrase PDF
+**Livrabil:** citirea extrasului PDF de la banca ta, în browser (pdf.js).
+**Criterii de acceptare:** extrasul exemplu dat de tine dă aceleași totaluri ca varianta lui CSV. Se sare dacă nu există exemplu.
+
+## [ ] Etapa 5 – Predarea
+**Livrabil:** `README.md`: cum descarci CSV-ul din aplicația băncii (BT, BCR, ING, Revolut) și cum folosești pagina; linkul paginii în pagina proiectului.
+**Criterii de acceptare:** toate testele trec, iar pașii pentru bănci sunt verificați pe paginile de ajutor ale băncilor.
