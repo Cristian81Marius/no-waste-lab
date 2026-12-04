@@ -12,7 +12,7 @@ Ce conține:
   - regimul fiecărei zile (etapa 2): miercuri și vineri de post, harți, dezlegări.
 """
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from icalendar import Calendar, Event
 
@@ -139,7 +139,7 @@ def _eveniment(cal, start, end_inclusiv, titlu, descriere, uid):
     ev.add("summary", titlu)
     ev.add("dtstart", start)
     ev.add("dtend", end_inclusiv + timedelta(days=1))  # DTEND e exclusiv la evenimentele de toată ziua
-    ev.add("dtstamp", date(start.year, 1, 1))
+    ev.add("dtstamp", datetime(start.year - 1, 12, 1, tzinfo=timezone.utc))  # RFC 5545: DATE-TIME în UTC
     ev.add("transp", "TRANSPARENT")  # nu te arată „ocupat”
     if descriere:
         ev.add("description", descriere)

@@ -8,7 +8,7 @@ Fișierul **`calendar-ortodox-2027.ics`** pune în calendarul tău tot anul 2027
 - **regimul zilei**: „Post” (miercurea și vinerea), „Harți (fără post)”, „Dezlegare la pește”, „Dezlegare la vin și untdelemn”, „Post negru”;
 - **Săptămâna brânzei** (8–13 martie): fără carne.
 
-În total sunt 180 de evenimente, toate „pe toată ziua”. Nu te arată ca ocupat în calendar.
+În total sunt 182 de evenimente, toate „pe toată ziua”. Nu te arată ca ocupat în calendar.
 
 ## Cum îl imporți
 
@@ -18,25 +18,34 @@ Fișierul **`calendar-ortodox-2027.ics`** pune în calendarul tău tot anul 2027
 3. La **Importă**, alege fișierul `calendar-ortodox-2027.ics` și calendarul „Ortodox 2027”, apoi **Importă**.
 4. După câteva minute apare și pe telefon, în aplicația Google Calendar.
 
-**iPhone:** trimite-ți fișierul (email, WhatsApp sau Fișiere), atinge-l → **Adaugă tot** → alege calendarul.
+**iPhone:**
+1. În aplicația Calendar → **Calendare** → **Adaugă calendar** → „Ortodox 2027”.
+2. Trimite-ți fișierul (pe email sau WhatsApp) și atinge-l.
+3. **Adaugă tot** → alege calendarul „Ortodox 2027”.
 
-**Android fără Google Calendar:** deschide fișierul din Descărcări și alege aplicația de calendar; sau importă-l prin Google Calendar, ca mai sus.
+**Android fără Google Calendar:** creează întâi în aplicația de calendar un calendar „Ortodox 2027”, apoi deschide fișierul din Descărcări și alege acel calendar. Sau importă-l prin Google Calendar, ca mai sus.
 
-Dacă vrei să-l scoți: șterge calendarul „Ortodox 2027” din setări. Nu atinge celelalte calendare.
+Dacă vrei să-l scoți, șterge calendarul „Ortodox 2027”. Celelalte calendare rămân neatinse.
 
 ## Cât de sigur e
 
-Sărbătorile și posturile se calculează din data Paștelui, iar testele le verifică pe 2024–2028.
+Sărbătorile și posturile se calculează din data Paștelui. Testele verifică:
+- Paștele pe 2024–2028;
+- sărbătorile mobile și posturile pe 2027;
+- Postul Mare și Postul Apostolilor pe 2026.
 
-Dezlegările urmează rânduielile BOR și sunt verificate automat (`test_regim.py`) pe listele publicate:
-- toate cele 14 zile cu pește din Postul Crăciunului **2026** se potrivesc;
-- pe **2027**, zilele cu pește și cu vin și untdelemn din Postul Crăciunului, Postul Mare și Postul Adormirii, harții și miercurile și vinerile de post se potrivesc cu calendar-ortodox365.ro.
+Dezlegările urmează rânduielile BOR. Testele (`test_regim.py`) le compară cu listele publicate:
+- **2026:** toate cele 14 zile cu pește din Postul Crăciunului se potrivesc.
+- **2027, după calendar-ortodox365.ro:** se potrivesc zilele cu pește și cu vin și untdelemn din Postul Crăciunului, Postul Mare și Postul Adormirii, harții și postul de miercuri și vineri din ianuarie–martie și iulie.
+- **Calendarul BOR din 2021,** anul „geamăn” cu 2027 (Paștele tot pe 2 mai, aceleași zile ale săptămânii): se potrivesc iunie, august, septembrie, 27 octombrie și 23 aprilie.
 
-Unde sursele nu se potrivesc, am ales **varianta mai prudentă (post)**:
-- **Postul Sfinților Apostoli 2027.** Două site-uri îl dau 22–28 iunie. Regula BOR („începe în lunea de după Duminica Tuturor Sfinților”, aceeași care dă corect 8–28 iunie 2026) duce la **28 iunie** (o singură zi, pentru că Paștele e foarte târziu). Am păstrat regula. Săptămâna 21–26 iunie are deci post obișnuit miercurea și vinerea.
-- **2 decembrie 2027** (joi): pește după calendar-ortodox365.ro, dar nu după calendar-romanesc.ro. Am pus pește, cum era și în 2025.
-- **29 august și 14 septembrie**: o sursă spune post negru, alta vin și untdelemn. Rămân „Post”, fără dezlegare.
-- **Sărbătorile din mijlocul săptămânii.** Dezlegarea la pește pentru o sărbătoare care cade miercurea sau vinerea e pusă doar unde e confirmată: Întâmpinarea, Nașterea Sf. Ioan, Sf. Petru și Pavel, Soborul Sf. Apostoli, Schimbarea la Față, Adormirea, Nașterea Maicii Domnului, Acoperământul, Intrarea în Biserică.
+Unde sursele nu se potrivesc, am urmat calendarul BOR din 2021, iar unde nici el nu lămurește, varianta mai prudentă:
+- **Postul Sfinților Apostoli 2027 începe pe 28 iunie și ține o zi.** Așa a fost și în 2021, cu aceeași dată a Paștelui. Două site-uri care îl dau 22–28 iunie greșesc. Săptămâna 21–26 iunie e harți, ca în 2021.
+- **28 iunie (luni) și 30 iunie (miercuri):** post, fără dezlegare, ca în 2021.
+- **23 aprilie (Sf. Gheorghe, în Postul Mare), 29 august și 14 septembrie:** dezlegare la vin și untdelemn, ca în 2021. Un site dă „post negru” pentru 29 august și 14 septembrie.
+- **1 octombrie (Acoperământul, vineri):** pește. Calendarul BOR 2025 dă pește, cel din 2021 doar vin și untdelemn. Aici am ales varianta mai nouă, nu pe cea mai prudentă.
+- **2 decembrie (joi):** pește, ca în calendar-ortodox365.ro și în BOR 2025. calendar-romanesc.ro nu îl are.
+- **Sărbătorile care cad miercurea sau vinerea** primesc pește doar unde e verificat: Întâmpinarea, Nașterea Sf. Ioan, Sf. Petru și Pavel, Schimbarea la Față, Adormirea, Nașterea Maicii Domnului, Acoperământul, Intrarea în Biserică. Celelalte rămân zile de post.
 
 Pentru o zi anume, calendarul parohiei sau aplicația „Calendarul Ortodox” a Patriarhiei au ultimul cuvânt.
 

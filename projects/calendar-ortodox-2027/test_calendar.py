@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Teste pentru calendarul ortodox. Rulează: python3 test_calendar.py"""
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from icalendar import Calendar
 
@@ -51,6 +51,11 @@ for e in evs:
     st, en = e["dtstart"].dt, e["dtend"].dt
     if type(st) is not date or type(en) is not date or en <= st:
         ERORI.append(f"eveniment greșit: {e['summary']} {st} {en}")
+for e in evs:
+    st = e["dtstamp"].dt
+    if not (isinstance(st, datetime) and st.utcoffset() == timedelta(0)):
+        ERORI.append(f"DTSTAMP trebuie să fie DATE-TIME în UTC: {e['summary']}")
+        break
 titluri = {str(e["summary"]) for e in evs}
 for t in ["† Învierea Domnului (Sfintele Paști)", "† Nașterea Domnului (Crăciunul)",
           "Postul Paștelui (Postul Mare)", "Post: Ajunul Bobotezei"]:

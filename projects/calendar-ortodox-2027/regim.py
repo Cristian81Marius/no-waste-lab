@@ -7,12 +7,13 @@ regim_zilnic(an) întoarce o listă (data, eticheta, descriere) doar pentru zile
   - „Post negru”, în Vinerea Mare și în Ajunul Crăciunului.
 Zilele obișnuite din posturile de durată nu primesc etichetă: postul se vede din evenimentul postului.
 
-Principiu: când sursele nu se potrivesc, alegem varianta mai prudentă (post, fără dezlegare).
-Regulile sunt verificate pe 2026 și 2027 (vezi test_regim.py și README.md).
+Principiu: când sursele nu se potrivesc, urmăm calendarul BOR din 2021 (an „geamăn” cu 2027: Paștele tot pe
+2 mai, aceleași zile ale săptămânii); unde nici el nu lămurește, alegem varianta mai prudentă (post).
+Regulile sunt verificate pe 2021, 2026 și 2027 (vezi test_regim.py și README.md).
 """
 from datetime import date, timedelta
 
-from generator import pasti, posturi
+from generator import pasti, posturi, zile_post_unice
 
 LUNI, MARTI, MIERCURI, JOI, VINERI, SAMBATA, DUMINICA = range(7)
 
@@ -32,7 +33,10 @@ DESCRIERI = {
 
 # Sărbători care aduc dezlegare la pește când cad miercurea sau vinerea, în afara posturilor.
 # Lista e prudentă: doar praznicele și zilele verificate în calendarele 2026–2027.
-PESTE_MIERCURI_VINERI = {(2, 2), (6, 24), (6, 29), (6, 30), (8, 6), (8, 15), (9, 8), (10, 1), (11, 21)}
+PESTE_MIERCURI_VINERI = {(2, 2), (6, 24), (6, 29), (8, 6), (8, 15), (9, 8), (10, 1), (11, 21)}
+
+# Zilele de post de o zi cu dezlegare la vin și untdelemn (BOR 2021).
+VIN_POST_DE_O_ZI = {(8, 29), (9, 14)}
 
 # Postul Crăciunului: sărbători cu dezlegare la pește în orice zi a săptămânii.
 CRACIUN_PESTE_ORICE_ZI = {(11, 21), (11, 30), (12, 6)}
@@ -56,6 +60,7 @@ def saptamani_harti(an):
         (date(an, 1, 1), date(an, 1, 4)),              # de la Crăciun (anul trecut) până la Ajunul Bobotezei
         (vames + timedelta(days=1), vames + timedelta(days=6)),   # săptămâna Vameșului și a Fariseului
         (p + timedelta(days=1), p + timedelta(days=6)),           # Săptămâna Luminată
+        (p + timedelta(days=50), p + timedelta(days=55)),         # săptămâna de după Rusalii (BOR 2021)
         (date(an, 12, 25), date(an, 12, 31)),          # de la Crăciun până la Ajunul Bobotezei (anul următor)
     ]
 
@@ -75,6 +80,8 @@ def _regim_post_mare(d, p):
         return PESTE                                          # Floriile
     if d == p - timedelta(days=3):
         return VIN                                            # Joia Mare
+    if (d.month, d.day) == (4, 23) and d < p - timedelta(days=7):
+        return VIN                                            # Sf. Gheorghe în Postul Mare (BOR 2021)
     if d.weekday() in (SAMBATA, DUMINICA):
         return VIN
     return None
@@ -110,8 +117,8 @@ def _regim_apostoli(d):
     wd = d.weekday()
     if wd in (SAMBATA, DUMINICA):
         return PESTE
-    if wd in (LUNI, MARTI, JOI):
-        return VIN
+    if wd in (MARTI, JOI):
+        return VIN                                            # lunea, miercurea și vinerea: fără untdelemn
     return None
 
 
@@ -120,7 +127,7 @@ def regim_zilnic(an):
     toma, rusalii = p + timedelta(days=7), p + timedelta(days=49)
     harti = saptamani_harti(an)
     br_a, br_b = saptamana_branzei(an)
-    zile_post_unice = {date(an, 1, 5), date(an, 8, 29), date(an, 9, 14)}   # au deja eveniment în generator
+    unice = {d for d, _ in zile_post_unice(an)}   # au deja eveniment de post în generator
 
     in_post = {}
     for a, b, titlu in posturi(an):
@@ -141,8 +148,8 @@ def regim_zilnic(an):
                 eticheta = _regim_adormire(d)
             elif t.startswith("Postul Sfinților Apostoli"):
                 eticheta = _regim_apostoli(d)
-        elif d in zile_post_unice:
-            eticheta = None
+        elif d in unice:
+            eticheta = VIN if md in VIN_POST_DE_O_ZI else None
         elif wd in (MIERCURI, VINERI):
             if any(a <= d <= b for a, b in harti):
                 eticheta = HARTI
