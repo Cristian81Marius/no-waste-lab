@@ -59,3 +59,19 @@ Toate au teste.
 Verdict: etapele 1, 2 și 5 **ok**; etapa 3 **probleme**. Un cod după prefixul băncii (TID:…, IBAN, nr. factură, REF:…) dădea același nume la comercianți diferiți, așa că o corectură îi muta pe toți.
 
 Reparat: prefixul sare și cuvintele cu cifre, la cuvintele generice s-au adăugat „transfer”, „către”, „ordin”, „nr”, „factură”, „ref” și „iban”, iar prefixul de litere („BOLT.EU”) se folosește doar când nu rămâne niciun cuvânt. Starea tranzacției se compară fără diacritice („În așteptare”). README: tranzacțiile anulate și sfatul pentru debit/credit la antet necunoscut. Toate cazurile au teste.
+
+## 5 decembrie 2026, runda 4 (revizor separat, rularea de sâmbătă 04:10)
+
+Testele existente trec (`python3 gen_date_test.py && node test.cjs --capturi`), iar reparațiile din rundele 1–3 funcționează. Revizorul a încercat formate realiste noi.
+
+Verdict:
+- **Etapa 5: ok** → `done`. De corectat mărunt în README: sfatul pentru antet necunoscut („redenumește coloanele în Data, Descriere, Debit, Credit”) și lista formatelor testate.
+- **Etapa 1: probleme.**
+  - Antetul „Suma debit” / „Suma credit”: „suma” se potrivea cu „Suma debit”, deci cheltuielile ieșeau venituri, iar salariul era sărit.
+  - Revolut realist: „Top-Up by *1234” intra la Venituri, iar „Exchanged to EUR” și „To RON Savings” la cheltuieli.
+- **Etapa 2: probleme.**
+  - Pe descrierile BT cu „;” („…card VISA;EPOS 02/10/2026 … NETFLIX.COM …”), toți comercianții deveneau „VISA;EPOS”, iar „Se repetă lunar” rămânea goală.
+  - Comparația cu luna trecută aduna doar sumele negative, iar totalul lunii era net (cu rambursări).
+- **Etapa 3: probleme.**
+  - Regresie din runda 3: „OMV4021 PIPERA”, „LIDL0087 PIPERA” și „XYZ0012 PIPERA” dădeau toate „PIPERA”, deci o corectură îi muta pe toți.
+  - Același „;” din BT: o corectură muta toate plățile POS.
