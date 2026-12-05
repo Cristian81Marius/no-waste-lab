@@ -75,3 +75,24 @@ Verdict:
 - **Etapa 3: probleme.**
   - Regresie din runda 3: „OMV4021 PIPERA”, „LIDL0087 PIPERA” și „XYZ0012 PIPERA” dădeau toate „PIPERA”, deci o corectură îi muta pe toți.
   - Același „;” din BT: o corectură muta toate plățile POS.
+
+## 5 decembrie 2026, runda 5 (revizor nou, aceeași rulare)
+
+Testele trec, iar reparațiile din runda 4 merg. Revizorul a încercat 10 extrase fictive noi și ~90 de descrieri realiste, în versiunea veche și în cea nouă.
+
+Verdict: etapele 1, 2 și 3 au **probleme**.
+- **Etapa 1:**
+  - regresie: „Transfer către contul de economii” ieșea cheltuială (cheia era doar „cont economii”);
+  - regresie: „Vodafone Top Up” ieșea transfer (cheia „top up” era prea largă);
+  - problemă veche: rambursările („Anulare tranzactie POS … EMAG”, „Refund from eMAG”, „Retur DEDEMAN”) intrau la Venituri, deși README-ul spunea că scad din categorie;
+  - un rând doar cu text („Total retrageri…”) se lipea tăcut de tranzacția de deasupra.
+- **Etapa 3** (o corectură muta alți comercianți):
+  - un card mascat cu litere („4111XXXXXXXX1234”), „OP12345” și „FT26300ABC” deveneau numele comerciantului;
+  - „P2P BTPay;POPESCU ANA” dădea „P”;
+  - pe ING, numele se oprea la „Beneficiar:” („Home'Bank”, „direct” pentru toți);
+  - „Plata OP intra - canal electronic” dădea „intra - canal electronic” pentru toți.
+- **Etapa 2:** logica e bună, dar coliziunile de nume strică „Se repetă lunar” pe date realiste.
+- **Sugestii:**
+  - focusul se pierde după o corectură și după „Folosește aceste coloane”;
+  - pe telefon nu se vede comparația pe categorii;
+  - „Dobândă cont economii” ar trebui să fie venit, iar „Constituire depozit” transfer.
