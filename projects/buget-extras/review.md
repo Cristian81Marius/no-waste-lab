@@ -96,3 +96,17 @@ Verdict: etapele 1, 2 și 3 au **probleme**.
   - focusul se pierde după o corectură și după „Folosește aceste coloane”;
   - pe telefon nu se vede comparația pe categorii;
   - „Dobândă cont economii” ar trebui să fie venit, iar „Constituire depozit” transfer.
+
+## 5 decembrie 2026, runda 6 (revizor nou, aceeași rulare)
+
+Testele trec, iar toate reparațiile din runda 5 funcționează. Revizorul a mai încercat extrase noi în stil BT (Mastercard, Maestro, chirie OP, depozit, dobândă, anulare POS) și BCR (diacritice, retur, economii): cifrele sunt corecte. Pagina merge fără stocare, nu face cereri în rețea după încărcare, se poate folosi de la tastatură și arată bine la 375 px.
+
+Verdict:
+- **Etapa 1: ok** → `done`.
+- **Etapa 2: ok** → `done`. Lista „Se repetă lunar” depinde de numele comerciantului de la etapa 3.
+- **Etapa 3: probleme.** Regresie: pasul cu câmpuri despărțite de „;” se oprea la primul câmp dacă tipul operației avea un cuvânt necunoscut. „Plata instant;POPESCU ION;…” și „Plata instant;IONESCU MARIA;…” dădeau amândouă „instant”, iar „Transfer BT Pay;…” dădea „Pay”, așa că o corectură muta și alți beneficiari.
+- **Sugestii:**
+  - Revolut `CARD_REFUND` cu descrierea doar numele comerciantului e socotit venit;
+  - cardurile mascate cu „XXXX” separat de cifre;
+  - contrastul conturului de focus pe fundal alb;
+  - focusul după „Uită corecturile”.
