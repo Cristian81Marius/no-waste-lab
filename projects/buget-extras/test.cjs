@@ -95,6 +95,23 @@ function compara(ce, avem, vrem) {
     eq("comercianți", r.com, ["KAUFLAND BUCURESTI", "PAPETARIA ION", "NETFLIX.COM AMSTERDAM", "SPOTIFY", "OMV", "OMV", "BOLT.EU", "BOLT.EU",
                                  "MEGA IMAGE", "POPESCU ION CHIRIE", "CONT ECONOMII", "ENEL ENERGIE", "DIGI ROMANIA", "NETFLIX.COM"]);
     eq("separator cu virgule în ghilimele", r.sep, [3, 3, 3]);
+    // Review runda 4: coduri lipite de nume, „;” în descrierea BT, prefixe, transferuri Revolut, date americane
+    const r4 = await p.evaluate(() => {
+      const b = window.__buget;
+      return {
+        com: ["OMV4021 PIPERA", "LIDL0087 PIPERA", "XYZ0012 PIPERA", "MEGAIMAGE0412 BUCURESTI",
+              "Plata la POS non-BT cu card VISA;EPOS 02/10/2026 74160000 TID:74160000 EMAG.RO VOLUNTARI RO 251,99 RON valoare tranzactie: 251,99 RON;REF: 1200000",
+              "Plata la POS non-BT cu card VISA 4111;KAUFLAND BUCURESTI RO", "Plata la POS non-BT cu card VISA DEBIT 4111 KAUFLAND",
+              "Retragere numerar de la ATM BT 1234", "Plata OP inter - canal electronic POPESCU ION CHIRIE",
+              "Cumparare POS Nr. card: ****1234 Terminal: KAUFLAND BUCURESTI 1234 Data: 01-11-2026 Autorizare: 123456"].map(d => b.comerciant(d)),
+        cat: [["MEGAIMAGE0412 BUCURESTI", -10], ["Top-Up by *1234", 2000], ["Exchanged to EUR", -500], ["To RON Savings", -200],
+              ["TRANSFER CATRE RO49BTRL0000000000000001 POPESCU ION CHIRIE", -1500], ["TRANSFER DE LA POPESCU ANA", 300]].map(([d, s]) => b.categorie(d, s)),
+        us: [b.zi("11/25/2026", true), b.zi("03/11/2026", true), b.zi("03/11/2026")],
+      };
+    });
+    eq("comercianți (runda 4)", r4.com, ["OMV", "LIDL", "XYZ", "MEGAIMAGE", "EMAG.RO VOLUNTARI RO", "KAUFLAND BUCURESTI RO", "KAUFLAND", "ATM BT", "POPESCU ION CHIRIE", "KAUFLAND BUCURESTI"]);
+    eq("categorii (runda 4)", r4.cat, ["Alimente", "Transferuri", "Transferuri", "Transferuri", "Altele", "Venituri"]);
+    eq("date lună/zi/an", r4.us, ["2026-11-25", "2026-03-11", "2026-11-03"]);
     // Separatorul „;” fără ghilimele, cu mai multe virgule decât „;” pe rând
     const sep2 = await p.evaluate(() => window.__buget.parseCSV("Data;Descriere;Suma\n03.11.2026;PLATA, CARD, KAUFLAND, BUC;-45,00\n04.11.2026;LIDL, SECTOR, 1, RO;-12,00\n").map(r => r.length));
     eq("separator „;” cu multe virgule", sep2, [3, 3, 3]);
@@ -102,6 +119,8 @@ function compara(ce, avem, vrem) {
     await p.setInputFiles("#fisier", { name: "sold.csv", mimeType: "text/csv", buffer: Buffer.from("Zi;Text;Betrag;Sold\n03.11.2026;KAUFLAND;-45,00;1.200,00\n04.11.2026;SALARIU;3.000,00;4.155,00\n05.11.2026;LIDL;-20,00;4.135,00\n") });
     await p.waitForSelector("#mapare-band:not([hidden])");
     if (await p.inputValue("#col-suma") !== "2") erori.push("la antet necunoscut, suma ghicită nu e coloana „Betrag”");
+    // Un fișier nou cu antet necunoscut: cifrele vechi se estompează până alegi coloanele
+    if (!(await p.evaluate(() => document.getElementById("rezultat").classList.contains("vechi")))) erori.push("cu panoul de coloane deschis, cifrele fișierului vechi nu sunt estompate");
     // Coloane alese greșit → panoul rămâne, cu mesaj (nu dispare pe datele vechi)
     await p.selectOption("#col-data", "1");
     await p.click("#aplica");
@@ -113,6 +132,11 @@ function compara(ce, avem, vrem) {
     // Un fișier care nu e CSV: mesaj clar, datele rămân
     await p.setInputFiles("#fisier", { name: "extras.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\u0000\u0001binar") });
     await p.waitForSelector("#eroare:not([hidden])");
+    // Date americane (lună/zi/an) ghicite pe toată coloana și spuse
+    await p.setInputFiles("#fisier", { name: "us.csv", mimeType: "text/csv", buffer: Buffer.from("Date,Description,Amount\n11/3/2026,KAUFLAND,-45.00\n11/25/2026,LIDL,-20.00\n") });
+    await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("lună/zi/an"));
+    if (await p.getAttribute("#rezultat", "data-luna") !== "2026-11") erori.push("datele americane nu sunt citite în noiembrie");
+    if (await p.inputValue("#fisier") !== "") erori.push("după citire, câmpul de fișier nu e golit (același fișier nu s-ar mai putea alege din nou)");
     // Rândul în EUR din Revolut e lăsat deoparte și spus
     await p.setInputFiles("#fisier", path.join(AICI, "date_test", "revolut.csv"));
     await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("altă monedă"));
@@ -190,6 +214,39 @@ function compara(ce, avem, vrem) {
     await fara.close();
   }
 
+  // Review runda 4: corectura unui comerciant nu mută alți comercianți cu același oraș; comparația folosește totalul net
+  {
+    const p = await browser.newPage();
+    await p.goto(PAGINA);
+    await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+    await p.waitForSelector("#rezultat[data-ready='1']");
+    const tot = async () => JSON.parse(await p.getAttribute("#totaluri", "data-json"));
+    const incarcaText = async (nume, text) => {
+      await p.setInputFiles("#fisier", { name: nume, mimeType: "text/csv", buffer: Buffer.from(text) });
+      await p.waitForFunction(n => document.getElementById("sursa").textContent.includes(n), nume);
+    };
+    await incarcaText("coliziune.csv", "Data;Descriere;Suma\n03.11.2026;OMV4021 PIPERA;-300,00\n04.11.2026;LIDL0087 PIPERA;-150,00\n05.11.2026;XYZ0012 PIPERA;-40,00\n03.10.2026;OMV4021 PIPERA;-280,00\n");
+    await p.locator("#lista tr", { hasText: "XYZ0012" }).first().locator("select.cat").selectOption("Cumpărături");
+    await p.waitForFunction(() => !JSON.parse(document.getElementById("totaluri").dataset.json)["Altele"]);
+    const col = await tot();
+    if (col["Transport"] !== -300 || col["Alimente"] !== -150 || col["Cumpărături"] !== -40) erori.push(`corectura XYZ a mutat și alți comercianți: ${JSON.stringify(col)}`);
+    await incarcaText("rambursare.csv", "Data;Descriere;Suma\n03.10.2026;PAPETARIA ION;-500,00\n20.10.2026;PAPETARIA ION;100,00\n03.11.2026;PAPETARIA ION;-400,00\n");
+    await p.locator("#lista tr", { hasText: "PAPETARIA" }).first().locator("select.cat").selectOption("Cumpărături");
+    await p.waitForFunction(() => document.getElementById("stare-reguli").textContent.includes("PAPETARIA"));
+    const cmp = JSON.parse(await p.getAttribute("#totaluri", "data-comparatie"));
+    if (cmp["Cumpărături"] !== 0) erori.push(`comparația cu o rambursare: ${JSON.stringify(cmp)} (trebuia 0: 400 net în ambele luni)`);
+    if (!(await p.textContent("#titlu-luna")).includes("cât în octombrie")) erori.push("titlul nu spune că noiembrie e cât octombrie (net)");
+    // Revolut: alimentările, schimbul valutar și economiile nu sunt venituri sau cheltuieli, ci apar separat
+    await p.setInputFiles("#fisier", path.join(AICI, "date_test", "revolut.csv"));
+    await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("revolut.csv"));
+    const cifre = await p.textContent("#cifre");
+    if (!cifre.includes("Mutat în alte conturi") || !cifre.includes("Adus din alte conturi")) erori.push("Revolut: lipsesc „Mutat în” / „Adus din alte conturi”");
+    // Butonul de fișier se poate folosi de la tastatură (câmpul nu e ascuns cu „hidden”)
+    if (await p.evaluate(() => document.getElementById("fisier").hidden || getComputedStyle(document.getElementById("fisier")).display === "none")) erori.push("câmpul de fișier nu se poate atinge de la tastatură");
+    await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+    await p.close();
+  }
+
   // Lățimea de telefon: fără scroll orizontal; captură pentru ochi
   const tel = await browser.newPage({ viewport: { width: 375, height: 800 } });
   await tel.goto(PAGINA);
@@ -206,5 +263,5 @@ function compara(ce, avem, vrem) {
   await browser.close();
 
   if (erori.length) { console.log(erori.map(e => "EȘUAT: " + e).join("\n")); process.exit(1); }
-  console.log(`OK: ${Object.keys(ASTEPTAT.fisiere).length} formate × 2 luni: totaluri, abonamente, comparația cu luna trecută; corecturi ținute minte, export, merge fără stocare; fără cereri în rețea, fără scroll la 375 px.`);
+  console.log(`OK: ${Object.keys(ASTEPTAT.fisiere).length} formate × 2 luni: totaluri, abonamente, comparația cu luna trecută; corecturi ținute minte (fără să mute alți comercianți), export, merge fără stocare; date americane, transferuri Revolut; fără cereri în rețea, fără scroll la 375 px.`);
 })();

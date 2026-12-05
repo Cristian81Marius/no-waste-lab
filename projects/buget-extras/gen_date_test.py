@@ -86,13 +86,19 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rezultat = {}
 
-    # 1. Revolut: virgulă, punct zecimal, sumă cu semn, dată ISO cu oră
+    # 1. Revolut: virgulă, punct zecimal, sumă cu semn, dată ISO cu oră; alimentări, schimb valutar și economii
+    #    (sunt transferuri: nu venituri, nu cheltuieli)
     tr = tranzactii(1)
+    for an, luna in LUNI:
+        tr += [{"zi": (an, luna, 2), "desc": "Top-Up by *1234", "cat": "Transferuri", "suma": 1500.0, "tip": "TOPUP"},
+               {"zi": (an, luna, 9), "desc": "Exchanged to EUR", "cat": "Transferuri", "suma": -300.0, "tip": "EXCHANGE"},
+               {"zi": (an, luna, 25), "desc": "To RON Savings", "cat": "Transferuri", "suma": -200.0, "tip": "TRANSFER"}]
+    tr.sort(key=lambda t: t["zi"])
     with open(os.path.join(OUT, "revolut.csv"), "w", encoding="utf-8", newline="") as f:
         f.write("Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance\r\n")
         for t in tr:
             y, m, d = t["zi"]
-            f.write(f"CARD_PAYMENT,Current,{y}-{m:02d}-{d:02d} 10:15:00,{y}-{m:02d}-{d:02d} 18:40:12,"
+            f.write(f"{t.get('tip', 'CARD_PAYMENT')},Current,{y}-{m:02d}-{d:02d} 10:15:00,{y}-{m:02d}-{d:02d} 18:40:12,"
                     f"{t['desc']},{t['suma']:.2f},0.00,RON,COMPLETED,1000.00\r\n")
         f.write("CARD_PAYMENT,Current,2026-11-21 10:00:00,2026-11-21 10:00:00,AMAZON DE,-49.90,0.00,EUR,COMPLETED,10.00\r\n")
     rezultat["revolut.csv"] = asteptat(tr)   # rândul în EUR nu intră în totaluri
@@ -136,6 +142,52 @@ def main():
             f.write(f"{d:02d}.{m:02d}.{y},{d:02d}.{m:02d}.{y},{desc},REF{i:05d},{deb},{cre},\r\n")
         f.write('Rulaj total,,,,,,\r\n')
     rezultat["bt_pos.csv"] = asteptat(tr)
+
+    # 3c. BT cu „;” în descriere (după exemplele publice de extrase BT): „…card VISA;EPOS 02/10/2026 74160000
+    #     TID:74160000 NETFLIX.COM AMSTERDAM RO 59,99 RON valoare tranzactie: … RRN:…;REF: …”, debit cu minus
+    tr = tranzactii(6)
+    with open(os.path.join(OUT, "bt_epos.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write('"Data tranzactie","Data valuta","Descriere","Referinta tranzactiei","Debit","Credit","Sold contabil"\r\n')
+        for i, t in enumerate(tr):
+            y, m, d = t["zi"]
+            if t["suma"] < 0:
+                v = ro(t["suma"])
+                desc = (f"Plata la POS non-BT cu card VISA;EPOS {d:02d}/{m:02d}/{y} {74160000 + i} TID:{74160000 + i} "
+                        f"{t['desc']} RO {v} RON valoare tranzactie: {v} RON RRN:{926400000000 + i} comision tranzactie 0,00 RON;REF: {1200000 + i}")
+                deb, cre = "-" + v, ""
+            else:
+                desc, deb, cre = f"Incasare OP - canal electronic;{t['desc']};REF: {1300000 + i}", "", ro(t["suma"])
+            f.write(f'"{d:02d}.{m:02d}.{y}","{d:02d}.{m:02d}.{y}","{desc}","REF{i}","{deb}","{cre}",""\r\n')
+    rezultat["bt_epos.csv"] = asteptat(tr)
+
+    # 3d. Antet „Suma debit” / „Suma credit” (fără semn), „;”
+    tr = tranzactii(7)
+    with open(os.path.join(OUT, "suma_debit.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write("Data;Descriere;Suma debit;Suma credit;Sold\r\n")
+        for t in tr:
+            y, m, d = t["zi"]
+            deb, cre = (ro(t["suma"]), "") if t["suma"] < 0 else ("", ro(t["suma"]))
+            f.write(f"{d:02d}.{m:02d}.{y};{t['desc']};{deb};{cre};4.754,70\r\n")
+    rezultat["suma_debit.csv"] = asteptat(tr)
+
+    # 3e. O tranzacție pe mai multe rânduri (stil ING, fictiv, după descrieri publice): data în litere,
+    #     rândurile următoare au doar descrierea („Terminal: …”)
+    tr = tranzactii(8)
+    LUNA_RO = {10: "octombrie", 11: "noiembrie"}
+    with open(os.path.join(OUT, "multi_rand.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write("Data,,,Detalii tranzactie,,Debit,Credit\r\n")
+        for t in tr:
+            y, m, d = t["zi"]
+            if t["suma"] < 0:
+                rand = ["Cumparare POS", "Nr. card: ****1234", f"Terminal: {t['desc']}", f"Data: {d:02d}-{m:02d}-{y} Autorizare: 123456"]
+                deb, cre = f'"{ro(t["suma"])}"', ""
+            else:
+                rand = ["Incasare", f"Ordonator: {t['desc']}"]
+                deb, cre = "", f'"{ro(t["suma"])}"'
+            f.write(f"{d:02d} {LUNA_RO[m]} {y},,,{rand[0]},,{deb},{cre}\r\n")
+            for r in rand[1:]:
+                f.write(f",,,{r},,,\r\n")
+    rezultat["multi_rand.csv"] = asteptat(tr)
 
     # 4. Antet necunoscut: coloanele se aleg manual (data = C2, descriere = C3, sumă = C4)
     tr = tranzactii(4)

@@ -6,15 +6,15 @@ Pagina: https://claude.ai/artifact/8dUV9QoJpv6SwadAprqv2V
 - **cât ai cheltuit în lună, pe categorii** (alimente, transport, utilități, abonamente…), cu procentul din total;
 - **comparația cu luna trecută**, în titlu și pe fiecare categorie (dacă extrasul are mai multe luni);
 - **plățile care se repetă lunar** (abonamente, facturi fixe) și cât fac pe lună;
-- **veniturile, ce rămâne** și ce ai mutat în alte conturi tale;
+- **veniturile, ce rămâne** și ce ai mutat în (sau adus din) alte conturi ale tale;
 - **unde ai cheltuit cel mai mult** și lista tuturor tranzacțiilor.
 
-Fișierul se citește **doar în browserul tău** și nu pleacă nicăieri; testul verifică asta. La deschidere, pagina încarcă doar fonturile (de la Google Fonts).
+Fișierul se citește **doar în browserul tău** și nu pleacă nicăieri; testul verifică asta. La deschidere, pagina încarcă doar fonturile (de la Google Fonts). Dacă extrasul are litere chirilice sau grecești, browserul poate cere de acolo și setul acela de litere, fără nimic din fișier.
 
 ## Cum o folosești
 
 1. Descarcă din aplicația băncii istoricul tranzacțiilor ca **CSV** (vezi mai jos).
-2. Deschide pagina și apasă **„Alege extrasul CSV”**, sau trage fișierul peste pagină.
+2. Deschide pagina și apasă **„Alege extrasul CSV”** (merge și din tastatură, cu Tab și Enter), sau trage fișierul peste pagină.
 3. Alege luna din meniul de sus.
 4. Dacă o tranzacție e în categoria greșită, schimb-o din meniul ei din listă. Toate plățile la același comerciant se mută odată, iar pagina ține minte corectura în acest browser. **„Uită corecturile”** le șterge.
 5. Pentru Excel sau Google Sheets: deschide „Exportă luna cu categorii (CSV)” → **Copiază** → lipește.
@@ -31,16 +31,25 @@ Pașii diferă de la o bancă la alta și se schimbă des. Ce am putut verifica 
 - **Dacă banca îți dă Excel (.xlsx):** deschide-l în Excel sau Google Sheets → Fișier → Salvează ca / Descarcă → **CSV**. Apoi încarcă CSV-ul.
 - **Dacă banca îți dă doar PDF:** pagina nu-l citește încă. Etapa opțională 4 adaugă citirea PDF-ului pentru banca ta dacă trimiți un extras exemplu cu numele și sumele modificate.
 
-Formatele încercate în teste (date fictive):
-- Revolut (virgulă, sumă cu semn, dată cu oră, un rând în EUR lăsat deoparte);
-- un extras în stil BT: descrieri cu virgule între ghilimele, prefixe „Plata la POS non-BT cu card VISA…” și un rând de total la final;
+Formatele încercate în teste (toate cu date fictive; niciunul nu e un extras real):
+- Revolut: virgulă, sumă cu semn, dată cu oră, un rând în EUR lăsat deoparte, plus alimentări („Top-Up”), schimb valutar („Exchanged to EUR”) și economii („To RON Savings”), socotite ca transferuri;
+- două extrase în stil BT:
+  - descrieri cu virgule între ghilimele, prefixe „Plata la POS non-BT cu card VISA…” și un rând de total la final;
+  - descrieri cu „;” înăuntru, ca în exemplele publice („…card VISA;EPOS 02/10/2026 … TID:… NETFLIX.COM … RRN:…;REF: …”), cu debitul cu minus;
 - o bancă românească cu rânduri înainte de antet, debit și credit separate, sume „1.234,56” și codare Windows-1250;
+- un antet cu „Suma debit” și „Suma credit”;
+- o tranzacție pe mai multe rânduri (data în litere, apoi rânduri cu „Nr. card”, „Terminal: …”), cum descriu exportul ING alte programe publice. Nu e verificat pe un extras ING real;
 - un fișier cu ghilimele;
-- un fișier cu antet necunoscut.
+- un fișier cu antet necunoscut;
+- date scrise lună/zi/an (de exemplu dintr-un Google Sheets în engleză). Pagina le recunoaște când o zi trece de 12 și spune asta sub titlu.
 
 ## Categoriile
 
-Se aleg după numele comerciantului, de exemplu: Kaufland, Lidl → Alimente; OMV, Bolt, STB → Transport; Enel, Digi → Utilități; Netflix, Spotify → Abonamente; Glovo, Tazz → Restaurante și livrări. Ce nu e recunoscut ajunge la „Altele”, de unde îl muți tu o dată. Sumele pozitive sunt venituri. „Transfer către…” și contul de economii sunt transferuri și nu intră la cheltuieli.
+Se aleg după numele comerciantului, de exemplu: Kaufland, Lidl → Alimente; OMV, Bolt, STB → Transport; Enel, Digi → Utilități; Netflix, Spotify → Abonamente; Glovo, Tazz → Restaurante și livrări. Ce nu e recunoscut ajunge la „Altele”, de unde îl muți tu o dată. Sumele pozitive sunt venituri.
+
+**Transferurile** (economii, transfer între conturile tale, schimb valutar, alimentări Revolut) nu intră nici la cheltuieli, nici la venituri, ci apar separat: „Mutat în alte conturi” și „Adus din alte conturi”. Un transfer către altă persoană (chiria, de exemplu) e cheltuială și ajunge la „Altele”. Dacă e de fapt către alt cont al tău, mută-l o dată la „Transferuri” și pagina ține minte.
+
+Comparația cu luna trecută folosește aceeași socoteală ca totalul lunii: o rambursare scade din categoria ei.
 
 **Se repetă lunar** înseamnă:
 - același comerciant în cel puțin două luni;
@@ -55,7 +64,7 @@ Transferurile și retragerile de numerar nu intră aici. Un abonament care s-a s
 - rândurile fără o dată sau o sumă citibilă (de exemplu rândurile de total);
 - tranzacțiile anulate sau în așteptare, când extrasul are o coloană de stare (State, Stare, Status).
 
-La alegerea manuală, pagina acceptă o singură coloană de sumă, cu minus la plăți. Dacă banca are coloane separate pentru debit și credit cu un antet necunoscut, redenumește-le „Debit” și „Credit” în Excel înainte să exporți.
+La alegerea manuală, pagina acceptă o singură coloană de sumă, cu minus la plăți. Dacă banca are coloane separate pentru debit și credit și pagina nu recunoaște antetul, redenumește în Excel coloanele în **Data**, **Descriere**, **Debit** și **Credit**, apoi salvează din nou ca CSV.
 
 Comisioanele trecute separat (de exemplu coloana „Fee” la Revolut) nu se adună.
 

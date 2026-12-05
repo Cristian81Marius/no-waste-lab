@@ -24,7 +24,9 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 "Space Grotesk",Inter,sans-serif;letter-sp
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{font:600 16px Inter,sans-serif;background:var(--on);color:#0b0d12;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;min-height:44px}
 .btn:hover{background:#dfe6ff}
-.btn:focus-visible,select:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.btn:focus-visible,select:focus-visible,#fisier:focus-visible+.btn{outline:3px solid #ffd23f;outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+#rezultat.vechi>.band:not(#mapare-band){opacity:.35}
 select{font:16px Inter,sans-serif;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .strip select{border-color:transparent}
 #drop.over{outline:3px dashed var(--on);outline-offset:6px}
@@ -82,8 +84,8 @@ summary{cursor:pointer;min-height:28px}
       <p>Încarcă extrasul de cont (CSV) și vezi unde s-au dus banii. Fișierul se citește doar în browserul tău; nu se trimite nicăieri.</p>
     </div>
     <div class="ctrl" id="drop">
+      <input type="file" id="fisier" class="vh" accept=".csv,text/csv,text/plain">
       <label class="btn" for="fisier">Alege extrasul CSV</label>
-      <input type="file" id="fisier" accept=".csv,text/csv,text/plain" hidden>
       <select id="luna" aria-label="Luna"></select>
     </div>
     <p id="eroare" role="alert" hidden></p>
@@ -123,7 +125,7 @@ summary{cursor:pointer;min-height:28px}
     <div class="wrap">
       <h2>Tranzacțiile lunii</h2>
       <div class="scroll"><table class="stack"><thead><tr><th>Data</th><th>Descriere</th><th>Categorie</th><th style="text-align:right">Suma (lei)</th></tr></thead><tbody id="lista"></tbody></table></div>
-      <p class="note">Cheltuielile nu includ transferurile între conturile tale. Categoriile se aleg după numele comerciantului; ce nu recunosc ajunge la „Altele”. Dacă schimbi categoria unei tranzacții, toate plățile la același comerciant o urmează, iar pagina ține minte corectura în acest browser.</p>
+      <p class="note">Cheltuielile nu includ transferurile între conturile tale (economii, schimb valutar, alimentări). Un transfer către altă persoană (chiria, de exemplu) e cheltuială și ajunge la „Altele”; dacă e către alt cont al tău, mută-l o dată la „Transferuri”. Categoriile se aleg după numele comerciantului; ce nu recunosc ajunge la „Altele”. Dacă schimbi categoria unei tranzacții, toate plățile la același comerciant o urmează, iar pagina ține minte corectura în acest browser.</p>
       <p class="note"><span id="stare-reguli" role="status"></span> <span id="nr-reguli"></span> <button class="lnk" id="uita" hidden>Uită corecturile</button></p>
       <details class="panel" style="margin-top:16px"><summary><b>Exportă luna cu categorii (CSV)</b></summary>
         <p class="note">Copiază textul și lipește-l într-un fișier .csv sau direct în Excel / Google Sheets.</p>
@@ -175,10 +177,10 @@ CARD_PAYMENT,Current,2026-11-28 15:20:00,2026-11-28 15:20:00,PAPETARIA ION SRL,-
 // Categoriile, în ordinea în care se verifică (prima potrivire câștigă). Cheile de cel mult 5 litere se caută
 // ca un cuvânt întreg („atm”, nu „atmosfera”); cele mai lungi, la început de cuvânt („youtube” în „youtubepremium”).
 const REGULI = [
-  ["Transferuri", ["transfer catre", "transfer intre conturi", "cont economii", "economisire"]],
+  ["Transferuri", ["transfer intre conturi", "conturi proprii", "cont propriu", "cont economii", "economisire", "exchanged to", "exchanged from", "top up", "topup", "savings", "vault", "pocket"]],
   ["Restaurante și livrări", ["glovo", "tazz", "bolt food", "foodpanda", "mcdonald", "kfc", "burger", "pizza", "restaurant", "starbucks", "5 to go", "salad box", "cafenea", "bistro"]],
   ["Abonamente", ["netflix", "spotify", "youtube", "disney", "hbo", "max com", "voyo", "prime video", "amazon prime", "apple com bill", "icloud", "microsoft", "adobe", "openai", "chatgpt", "anthropic", "claude ai"]],
-  ["Alimente", ["kaufland", "lidl", "mega image", "carrefour", "auchan", "penny", "profi", "la doi pasi", "selgros", "metro cash", "cora", "annabella", "freshful", "sezamo"]],
+  ["Alimente", ["kaufland", "lidl", "mega image", "carrefour", "auchan", "penny", "profi", "la doi pasi", "megaimage", "selgros", "metro cash", "cora", "annabella", "freshful", "sezamo"]],
   ["Transport", ["omv", "petrom", "mol", "rompetrol", "lukoil", "socar", "gazprom", "bolt", "uber", "stb", "metrorex", "cfr", "parcare", "rovinieta", "taxi"]],
   ["Utilități", ["enel", "engie", "electrica", "hidroelectrica", "eon", "e on", "ppc", "apa nova", "digi", "rcs", "orange", "vodafone", "telekom", "intretinere", "asociatia de proprietari", "asociatia proprietari", "asoc proprietari"]],
   ["Sănătate", ["farmacia", "farmacie", "catena", "dona", "help net", "sensiblu", "dr max", "regina maria", "medlife", "sanador", "synevo", "clinica"]],
@@ -234,6 +236,8 @@ function detecteaza(rows) {
     const m = {data: gaseste(h, ANTET.data), desc: gaseste(h, ANTET.desc), suma: gaseste(h, ANTET.suma), debit: gaseste(h, ANTET.debit), credit: gaseste(h, ANTET.credit),
                moneda: h.map(norm).findIndex(x => MONEDA.includes(x.trim())), stare: h.map(norm).findIndex(x => STARE.includes(x.trim()))};
     if (!(m.data >= 0 && m.desc >= 0 && (m.suma >= 0 || (m.debit >= 0 && m.credit >= 0)))) continue;
+    // „Suma debit” / „Suma credit”: „suma” s-a potrivit cu una dintre ele, deci folosim debit și credit.
+    if (m.debit >= 0 && m.credit >= 0 && m.debit !== m.credit && (m.suma === m.debit || m.suma === m.credit)) m.suma = -1;
     const cols = m.suma >= 0 ? [m.data, m.desc, m.suma] : [m.data, m.desc, m.debit, m.credit];
     if (new Set(cols).size === cols.length) return {...m, start: r + 1};
   }
@@ -253,11 +257,12 @@ function suma(s) {
   return Number.isFinite(x) ? x : null;
 }
 const LUNI_SCURT = {ian: 1, jan: 1, feb: 2, mar: 3, apr: 4, mai: 5, may: 5, iun: 6, jun: 6, iul: 7, jul: 7, aug: 8, sep: 9, oct: 10, noi: 11, nov: 11, dec: 12};
-function zi(s) {
+function zi(s, us) {
+  us = us === true;                                                   // (zi e folosită și ca .map(zi): al doilea argument e indexul)
   if (/^\s*\d{1,2}:\d{2}/.test(String(s ?? ""))) return null;          // o oră, nu o dată
   const t = norm(s).trim(); let m, y, mo, d;
   if ((m = t.match(/^(\d{4}) (\d{1,2}) (\d{1,2})(?=t| |$)/))) [y, mo, d] = [m[1], m[2], m[3]];
-  else if ((m = t.match(/^(\d{1,2}) (\d{1,2}) (\d{4}|\d{2})( |$)/))) [y, mo, d] = [m[3].length === 2 ? "20" + m[3] : m[3], m[2], m[1]];
+  else if ((m = t.match(/^(\d{1,2}) (\d{1,2}) (\d{4}|\d{2})( |$)/))) [y, mo, d] = [m[3].length === 2 ? "20" + m[3] : m[3], us ? m[1] : m[2], us ? m[2] : m[1]];
   else if ((m = t.match(/^(\d{1,2}) ([a-z]{3})[a-z]* (\d{4})/)) && LUNI_SCURT[m[2]]) [y, mo, d] = [m[3], LUNI_SCURT[m[2]], m[1]];
   else return null;
   if (+mo < 1 || +mo > 12 || +d < 1 || +d > new Date(+y, +mo, 0).getDate()) return null;
@@ -270,26 +275,46 @@ const salveaza = () => { try { localStorage.setItem("buget-reguli", JSON.stringi
 const CATEGORII = [...REGULI.map(r => r[0]), "Altele", "Venituri"];
 // Cheile scurte (≤ 5 litere): cuvânt întreg, eventual cu cifre lipite; cele lungi: la început de cuvânt.
 const REGULI_RE = REGULI.map(([cat, chei]) => [cat, chei.map(k => { k = k.trim(); return k.length <= 5 ? new RegExp(" " + k + "\\d* ") : new RegExp(" " + k); })]);
+const TRANSFER_RE = REGULI_RE.find(([c]) => c === "Transferuri")[1];
 function categorie(desc, s) {
   const mea = MELE[norm(comerciant(desc))];
   if (mea) return mea;
-  if (s > 0) return "Venituri";
   const n = norm(desc);
+  if (TRANSFER_RE.some(r => r.test(n))) return "Transferuri";   // în ambele sensuri (alimentări, schimb valutar, economii)
+  if (s > 0) return "Venituri";
   for (const [cat, re] of REGULI_RE) if (re.some(r => r.test(n))) return cat;
   return "Altele";
 }
+// Ordinea zi/lună a datelor cu „/” sau „.”: dacă vreo dată are al doilea număr peste 12 și niciuna pe primul, e lună/zi/an.
+function ordineUS(rows, col) {
+  let zl = false, lz = false;
+  for (const r of rows) {
+    const x = String(r[col] ?? "").trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-]\d{2,4}(?!\d)/);
+    if (x) { if (+x[1] > 12) zl = true; if (+x[2] > 12) lz = true; }
+  }
+  return lz && !zl;
+}
 function tranzactii(rows, m) {
   const out = []; out.sarite = 0; out.straine = 0; out.anulate = 0; out.exemplu = "";
-  for (const r of rows.slice(m.start)) {
-    const d = zi(r[m.data]);
+  const corp = rows.slice(m.start), us = ordineUS(corp, m.data);
+  out.us = us;
+  let prev = null;                                    // ultima tranzacție citită, sau „sarit” dacă rândul a fost lăsat deoparte
+  for (const r of corp) {
+    const d = zi(r[m.data], us);
     let s = m.suma >= 0 ? suma(r[m.suma]) : null;
     if (m.suma < 0) { const de = suma(r[m.debit]), cr = suma(r[m.credit]); s = cr ? Math.abs(cr) : de ? -Math.abs(de) : null; }
-    if (m.moneda >= 0 && r[m.moneda] && !/^(ron|lei)$/i.test(r[m.moneda].trim())) { out.straine++; continue; }
-    if (m.stare >= 0 && /revert|declin|fail|cancel|anulat|respins|pending|asteptare/.test(norm(r[m.stare]))) { out.anulate++; continue; }
-    if (!d || s === null) { if (r.some(c => c)) { out.sarite++; out.exemplu ||= r.filter(c => c).slice(0, 3).join(" · ").slice(0, 80); } continue; }
-    if (s === 0) continue;
+    // Rând de continuare (o tranzacție pe mai multe rânduri, de ex. „Terminal: …”): doar descrierea e completată.
+    if (!r[m.data] && s === null && r[m.desc] && r.every((c, k) => k === m.desc || !c)) {
+      if (prev && prev !== "sarit") { prev.desc += " " + r[m.desc]; prev.cat = categorie(prev.desc, prev.s); }
+      if (prev) continue;
+    }
+    if (m.moneda >= 0 && r[m.moneda] && !/^(ron|lei)$/i.test(r[m.moneda].trim())) { out.straine++; prev = "sarit"; continue; }
+    if (m.stare >= 0 && /revert|declin|fail|cancel|anulat|respins|pending|asteptare/.test(norm(r[m.stare]))) { out.anulate++; prev = "sarit"; continue; }
+    if (!d || s === null) { if (r.some(c => c)) { out.sarite++; out.exemplu ||= r.filter(c => c).slice(0, 3).join(" · ").slice(0, 80); } prev = null; continue; }
+    if (s === 0) { prev = "sarit"; continue; }
     const desc = r[m.desc] || "";
-    out.push({d, desc, s, cat: categorie(desc, s)});
+    prev = {d, desc, s, cat: categorie(desc, s)};
+    out.push(prev);
   }
   return out;
 }
@@ -297,21 +322,25 @@ function tranzactii(rows, m) {
 // Numele comerciantului: până la prima virgulă, fără cuvintele generice ale băncii de la început
 // („Plata la POS non-BT cu card VISA 4111”, date), apoi până la primul cuvânt cu cifre. Cel mult 4 cuvinte.
 const GENERICE = new Set(["plata", "plată", "plati", "plăți", "la", "pos", "non-bt", "nonbt", "non", "bt", "cu", "card", "visa", "mastercard", "maestro",
-  "cumparare", "cumpărare", "comerciant", "tid", "epos", "online", "incasare", "încasare", "tranzactie", "tranzacție", "transfer", "catre", "către",
-  "ordin", "de", "nr", "factura", "factură", "ref", "iban", "-"]);
+  "debit", "cardul", "cumparare", "cumpărare", "comerciant", "tid", "epos", "online", "incasare", "încasare", "tranzactie", "tranzacție", "transfer", "catre", "către",
+  "ordin", "de", "nr", "factura", "factură", "ref", "iban", "ordonator", "beneficiar", "op", "inter", "canal", "electronic", "terminal", "retragere", "numerar", "-"]);
+const generic = x => GENERICE.has(x.toLowerCase().replace(/[:.]+$/, ""));
+// Coduri de sărit în prefix: fără litere (card, dată, sumă), etichetă lipită de cod („TID:7416”, „REF:AB12”) sau IBAN.
+// Un cuvânt LITERE+CIFRE („OMV4021”) nu e cod: e comerciantul cu filiala lipită.
+const cod = x => !/\p{L}/u.test(x) || /^\p{L}{2,6}[:#]\S*\d/u.test(x) || /^[a-z]{2}\d{2}[a-z0-9]{10,}$/i.test(x);
 function comerciant(desc) {
-  const d = String(desc).split(",")[0];
+  const d = String(desc).split(",")[0].replace(/[;|]/g, " ");
   const w = d.split(/\s+/).filter(Boolean);
-  // 1. Sar prefixul: cuvinte generice și orice cuvânt cu cifre (card, dată, TID:…, IBAN, REF:…, nr. factură).
+  // 1. Sar prefixul băncii: cuvinte generice și coduri.
   let i = 0;
-  while (i < w.length && (GENERICE.has(w[i].toLowerCase().replace(/[:.]+$/, "")) || /\d/.test(w[i]))) i++;
-  // 2. Iau cuvintele până la primul cu cifre (filiala, referința), cel mult 4.
+  while (i < w.length && (generic(w[i]) || cod(w[i]))) i++;
+  // 2. Iau cuvintele până la primul cu cifre (filiala, referința) sau până la o etichetă („Data:”), cel mult 4.
   const out = [];
-  for (const x of w.slice(i, i + 4)) { if (/\d/.test(x)) break; out.push(x); }
+  for (const x of w.slice(i, i + 4)) { if (/\d/.test(x) || (out.length && /:$/.test(x))) break; out.push(x); }
   if (out.length) return out.join(" ");
-  // 3. N-a rămas niciun cuvânt (de exemplu „BOLT.EU/O/2611”): literele de la începutul primului cuvânt cu litere.
-  const cu = w.find(x => /\p{L}/u.test(x) && !GENERICE.has(x.toLowerCase().replace(/[:.]+$/, "")));
-  return cu ? (cu.match(/^[\p{L}.*&'-]+/u) || [cu])[0].replace(/[.*&'-]+$/, "") || d.trim() : d.trim();
+  // 3. Primul cuvânt are cifre („OMV4021”, „BOLT.EU/O/2611”): literele de la începutul lui.
+  const cu = w[i] || w.find(x => /\p{L}/u.test(x) && !generic(x));
+  return cu ? (cu.match(/^[\p{L}.*&'-]+/u) || [cu])[0].replace(/[.*&'-]+$/, "") || cu : d.trim();
 }
 // Plăți care se repetă: același comerciant în cel puțin 2 luni, cel mult 2 pe lună, sumă în ±3%,
 // toate în aceeași săptămână a lunii (30 și 2 sunt aproape). Fără transferuri și retrageri de numerar.
@@ -334,20 +363,22 @@ function repetate(tx) {
   }
   return out.sort((a, b) => b.suma - a.suma);
 }
-const cheltuieli = tx => { const o = {}; for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") o[t.cat] = Math.round(((o[t.cat] || 0) - t.s) * 100) / 100; return o; };
+// Totalul net pe categorii (o rambursare scade din categoria ei) și, din el, cheltuielile; aceeași socoteală pentru orice lună.
+const peCategorii = tx => { const o = {}; for (const t of tx) o[t.cat] = Math.round(((o[t.cat] || 0) + t.s) * 100) / 100; return o; };
+const cheltuieli = tot => Object.entries(tot).filter(([c, v]) => v < 0 && c !== "Transferuri").map(([c, v]) => [c, -v]);
 const lunaDinainte = l => { const [a, m] = l.split("-").map(Number); return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, "0")}`; };
 
 let TX = [], SURSA = "", RANDURI = [];
 function arata(luna) {
   const tx = TX.filter(t => t.d.startsWith(luna));
-  const tot = {};
-  for (const t of tx) tot[t.cat] = Math.round(((tot[t.cat] || 0) + t.s) * 100) / 100;
+  const tot = peCategorii(tx);
   $("totaluri").dataset.json = JSON.stringify(tot);
-  const ch = Object.entries(tot).filter(([c, v]) => v < 0 && c !== "Transferuri").map(([c, v]) => [c, -v]).sort((a, b) => b[1] - a[1]);
-  const total = ch.reduce((a, [, v]) => a + v, 0), ven = tot["Venituri"] || 0, tr = -(tot["Transferuri"] || 0);
+  const ch = cheltuieli(tot).sort((a, b) => b[1] - a[1]);
+  const total = ch.reduce((a, [, v]) => a + v, 0), ven = tot["Venituri"] || 0;
+  const trOut = tx.reduce((a, t) => t.cat === "Transferuri" && t.s < 0 ? a - t.s : a, 0), trIn = tx.reduce((a, t) => t.cat === "Transferuri" && t.s > 0 ? a + t.s : a, 0);
   const [an, ln] = luna.split("-");
   const ld = lunaDinainte(luna), txd = TX.filter(t => t.d.startsWith(ld));
-  const ante = txd.length ? cheltuieli(txd) : null, dif = {};
+  const ante = txd.length ? Object.fromEntries(cheltuieli(peCategorii(txd))) : null, dif = {};
   if (ante) for (const c of new Set([...ch.map(([c]) => c), ...Object.keys(ante)])) dif[c] = Math.round(((ch.find(x => x[0] === c)?.[1] || 0) - (ante[c] || 0)) * 100) / 100;
   $("totaluri").dataset.comparatie = JSON.stringify(dif);
   const totAnte = ante ? Object.values(ante).reduce((a, v) => a + v, 0) : 0, dTot = total - totAnte;
@@ -368,7 +399,8 @@ function arata(luna) {
     <div class="fig"><span>Cheltuieli</span><b>${lei(total)}</b></div>
     <div class="fig"><span>Venituri</span><b class="plus">${lei(ven)}</b></div>
     <div class="fig"><span>Rămas după cheltuieli</span><b>${lei(ven - total)}</b></div>
-    ${tr ? `<div class="fig"><span>Mutat în alte conturi</span><b>${lei(tr)}</b></div>` : ""}`;
+    ${trOut ? `<div class="fig"><span>Mutat în alte conturi</span><b>${lei(trOut)}</b></div>` : ""}
+    ${trIn ? `<div class="fig"><span>Adus din alte conturi</span><b>${lei(trIn)}</b></div>` : ""}`;
   const pe = {};
   for (const t of tx) if (t.s < 0 && t.cat !== "Transferuri") { const k = comerciant(t.desc); pe[k] = (pe[k] || 0) - t.s; }
   $("top").innerHTML = Object.entries(pe).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `<li><span>${esc(k)}</span><span>${lei(v)}</span></li>`).join("") || "<li>Nimic de arătat.</li>";
@@ -417,8 +449,10 @@ function incarca(text, nume) {
 function porneste(tx, nume) {
   if (!tx.length) return cereMapare(nume, "Nu am putut citi nicio tranzacție: formatul datei sau al sumei nu e recunoscut, sau coloanele sunt altele.");
   TX = tx;
+  $("rezultat").classList.remove("vechi");
   const extra = (tx.sarite ? ` Am sărit ${tx.sarite} ${tx.sarite === 1 ? "rând" : "rânduri"} fără dată sau sumă citibilă (ex.: ${tx.exemplu}).` : "")
     + (tx.straine ? ` Am lăsat deoparte ${tx.straine} ${tx.straine === 1 ? "tranzacție" : "tranzacții"} în altă monedă decât lei.` : "")
+    + (tx.us ? " Am citit datele ca lună/zi/an (format american), cum sunt scrise în fișier." : "")
     + (tx.anulate ? ` Nu am numărat ${tx.anulate} ${tx.anulate === 1 ? "tranzacție anulată sau în așteptare" : "tranzacții anulate sau în așteptare"}.` : "");
   SURSA = nume ? `Din fișierul ${nume}: ${tx.length} tranzacții.${extra}` : "";
   const luni = [...new Set(tx.map(t => t.d.slice(0, 7)))].sort().reverse();
@@ -444,6 +478,7 @@ function cereMapare(nume, motiv) {
   $("col-data").value = iData; $("col-desc").value = iDesc; $("col-suma").value = iSuma;
   $("mapare-msg").textContent = `${motiv} Spune-mi care coloană e data, care e descrierea și care e suma (cu minus la plăți).`;
   $("mapare-band").hidden = false;
+  $("rezultat").classList.add("vechi");
   SURSA = nume ? `Din fișierul ${nume}.` : "";
   $("mapare-band").scrollIntoView({behavior: "smooth", block: "start"});
 }
@@ -461,7 +496,7 @@ async function citeste(file) {
   try { text = new TextDecoder("utf-8", {fatal: true}).decode(buf); } catch { text = new TextDecoder("windows-1250").decode(buf); }
   incarca(text, file.name);
 }
-$("fisier").addEventListener("change", e => { const f = e.target.files[0]; if (f) citeste(f); });
+$("fisier").addEventListener("change", e => { const f = e.target.files[0]; if (f) citeste(f); e.target.value = ""; });
 $("luna").addEventListener("change", e => arata(e.target.value));
 const drop = document.body;
 drop.addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
