@@ -126,6 +126,18 @@ function compara(ce, avem, vrem) {
     });
     eq("comercianți (runda 5)", r5.map(x => x[0]).slice(0, 9), ["KAUFLAND", "LIDL PIPERA", "POPESCU ION", "ENEL ENERGIE", "POPESCU ANA", "GEORGESCU DAN", "POPESCU ION", "ENEL ENERGIE MUNTENIA", "POPESCU ION"]);
     eq("categorii (runda 5)", r5.map(x => x[1]).slice(9), ["Transferuri", "Utilități", "Transferuri", "Cumpărături", "Cumpărături", "Cumpărături", "Venituri", "Transferuri"]);
+    // Review runda 6: câmpul cu tipul operației BT nu devine numele; carduri mascate cu X; Revolut CARD_REFUND
+    const r6 = await p.evaluate(() => {
+      const b = window.__buget;
+      return ["Plata instant;POPESCU ION;RO49BTRL0000000000000001;chirie;REF: 1", "Plata instant;IONESCU MARIA;RO49BTRL0000000000000002;cadou;REF: 2",
+              "Transfer BT Pay;POPESCU ANA;REF: 6", "Plata factura - BT Pay;ENEL ENERGIE MUNTENIA;REF: 8", "Plata la POS non-BT cu card VISA ELECTRON;EPOS 03/11/2026 TID:1234 KAUFLAND BUCURESTI",
+              "Plata la POS cu card 4111 XXXX XXXX 1234 KAUFLAND", "Plata la POS cu card XXXXXXXXXXXX1234 LIDL", "Plata KAUFLAND;REF: 1"].map(d => b.comerciant(d));
+    });
+    eq("comercianți (runda 6)", r6, ["POPESCU ION", "IONESCU MARIA", "POPESCU ANA", "ENEL ENERGIE MUNTENIA", "KAUFLAND BUCURESTI", "KAUFLAND", "LIDL", "KAUFLAND"]);
+    await p.setInputFiles("#fisier", { name: "refund.csv", mimeType: "text/csv", buffer: Buffer.from("Type,Completed Date,Description,Amount,Currency,State\nCARD_PAYMENT,2026-11-03 10:00:00,Emag,-300.00,RON,COMPLETED\nCARD_REFUND,2026-11-08 10:00:00,Emag,120.00,RON,COMPLETED\n") });
+    await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("refund.csv"));
+    const rf = JSON.parse(await p.getAttribute("#totaluri", "data-json"));
+    if (rf["Cumpărături"] !== -180 || rf["Venituri"]) erori.push(`Revolut CARD_REFUND: ${JSON.stringify(rf)} (trebuia Cumpărături −180, fără venituri)`);
     // Un rând de total doar cu text nu se lipește de tranzacția de deasupra: e sărit și spus
     await p.setInputFiles("#fisier", { name: "total.csv", mimeType: "text/csv", buffer: Buffer.from("Data;Descriere;Debit;Credit\n06.11.2026;KAUFLAND;45,00;\n07.11.2026;PAPETARIA ION SRL;23,50;\n;Total retrageri numerar si plati;;\n") });
     await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("total.csv"));

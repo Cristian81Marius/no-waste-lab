@@ -19,7 +19,19 @@ Făcut: etapele 1, 2, 3 și 5 (în review); etapa 4 (PDF) e sărită până vine
 
 - Etapa 5: README (ce face, cum se folosește, cum scoți CSV-ul din bancă, regulile).
 
-Review: rundele 1–5 sunt în `review.md`. Etapa 5 e `done` (runda 4). Problemele din rundele 4 și 5 la etapele 1–3 sunt reparate (sâmbătă 5.12, rularea de 04:10), iar etapele 1, 2 și 3 sunt din nou în `review`. Artefactul e republicat (versiunea 8).
+Review: rundele 1–6 sunt în `review.md`.
+- Etapa 5 e `done` din runda 4, iar etapele 1 și 2 din runda 6.
+- Regresia din runda 6 la etapa 3 e reparată și etapa 3 e din nou în `review`. Artefactul e republicat (versiunea 9).
+- Următorul pas: un revizor nou verifică etapa 3. Dacă e ok, ideea trece la `in_review` pentru utilizator.
+
+Runda 6, ce s-a schimbat:
+- `comerciant()`:
+  - primul câmp (până la „;”) e tipul operației dacă începe cu un cuvânt generic și după el vine un nume („Plata instant;POPESCU ION;…” → „POPESCU ION”, „Transfer BT Pay;…”);
+  - cuvintele din X sau * („XXXX”, „XXXXXXXXXXXX1234”) sunt coduri.
+- Coloana Type / Tip: `CARD_REFUND` (sau refund, retur, storno) e rambursare, chiar dacă descrierea e doar numele comerciantului. Câmpul `ramb` stă pe tranzacție și se dă mai departe la `categorie()`.
+- Focusul:
+  - conturul e cobalt pe fundal alb;
+  - după „Uită corecturile” trece pe mesajul de stare.
 
 Runda 5, ce s-a schimbat:
 - `comerciant()`:
@@ -36,7 +48,7 @@ Runda 5, ce s-a schimbat:
 - Interfața:
   - focusul rămâne pe meniul de categorie după o corectură și trece pe titlu după „Folosește aceste coloane”;
   - pe telefon se vede și comparația pe categorii.
-Următorul pas: un revizor nou verifică etapele 1, 2 și 3. Dacă sunt ok → `done`, iar ideea trece la `in_review` pentru utilizator. Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
+Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
 
 Runda 4, ce s-a schimbat:
 - `comerciant()`:
