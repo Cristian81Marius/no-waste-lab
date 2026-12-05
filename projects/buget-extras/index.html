@@ -74,7 +74,7 @@ summary{cursor:pointer;min-height:28px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bars .row,.bars .cap{margin-bottom:-6px}
 .bars .cap .p{font-size:13px}
-.bars.cu-dlt .row{grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px}.bars .dlt{display:none}.bars .cap{display:none}.bars .track{grid-column:1/-1;grid-row:2}.bars .p{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;flex:none}}
+.bars.cu-dlt .row{grid-template-columns:minmax(0,1fr) max-content max-content;gap:4px 12px}.bars .dlt{min-width:3.5em}.bars .cap{display:none}.bars .track{grid-column:1/-1;grid-row:2}.bars .p{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:13px;flex:none}}
 </style>
 
 <header class="band strip">
@@ -109,7 +109,7 @@ summary{cursor:pointer;min-height:28px}
   <section class="band">
     <div class="wrap grid">
       <div>
-        <p class="finding" id="titlu-luna">…</p>
+        <p class="finding" id="titlu-luna" tabindex="-1">…</p>
         <p class="sub" id="sursa"></p>
         <div class="bars" id="bare"></div>
         <div class="panel" style="margin-top:24px"><h3>Unde ai cheltuit cel mai mult</h3><ul class="top" id="top"></ul></div>
@@ -177,7 +177,8 @@ CARD_PAYMENT,Current,2026-11-28 15:20:00,2026-11-28 15:20:00,PAPETARIA ION SRL,-
 // Categoriile, în ordinea în care se verifică (prima potrivire câștigă). Cheile de cel mult 5 litere se caută
 // ca un cuvânt întreg („atm”, nu „atmosfera”); cele mai lungi, la început de cuvânt („youtube” în „youtubepremium”).
 const REGULI = [
-  ["Transferuri", ["transfer intre conturi", "conturi proprii", "cont propriu", "cont economii", "economisire", "exchanged to", "exchanged from", "top up", "topup", "savings", "vault", "pocket"]],
+  ["Transferuri", ["transfer intre conturi", "conturi proprii", "contul propriu", "cont propriu", "economii", "economisire", "constituire depozit", "lichidare depozit", "depozit la termen",
+    "exchanged to", "exchanged from", "top up by", "topup by", "savings", "vault", "pocket"]],
   ["Restaurante și livrări", ["glovo", "tazz", "bolt food", "foodpanda", "mcdonald", "kfc", "burger", "pizza", "restaurant", "starbucks", "5 to go", "salad box", "cafenea", "bistro"]],
   ["Abonamente", ["netflix", "spotify", "youtube", "disney", "hbo", "max com", "voyo", "prime video", "amazon prime", "apple com bill", "icloud", "microsoft", "adobe", "openai", "chatgpt", "anthropic", "claude ai"]],
   ["Alimente", ["kaufland", "lidl", "mega image", "carrefour", "auchan", "penny", "profi", "la doi pasi", "megaimage", "selgros", "metro cash", "cora", "annabella", "freshful", "sezamo"]],
@@ -276,12 +277,16 @@ const CATEGORII = [...REGULI.map(r => r[0]), "Altele", "Venituri"];
 // Cheile scurte (≤ 5 litere): cuvânt întreg, eventual cu cifre lipite; cele lungi: la început de cuvânt.
 const REGULI_RE = REGULI.map(([cat, chei]) => [cat, chei.map(k => { k = k.trim(); return k.length <= 5 ? new RegExp(" " + k + "\\d* ") : new RegExp(" " + k); })]);
 const TRANSFER_RE = REGULI_RE.find(([c]) => c === "Transferuri")[1];
+// O sumă pozitivă e venit, în afară de transferuri și de rambursări (acestea scad din categoria comerciantului).
+const RAMBURSARE = / (refund|retur|returnare|rambursare|anulare|stornare|storno|reversal|chargeback) /;
+const DOBANDA = / (dobanda|dobanzi|interest|cashback) /;
 function categorie(desc, s) {
   const mea = MELE[norm(comerciant(desc))];
   if (mea) return mea;
   const n = norm(desc);
+  if (s > 0 && DOBANDA.test(n)) return "Venituri";
   if (TRANSFER_RE.some(r => r.test(n))) return "Transferuri";   // în ambele sensuri (alimentări, schimb valutar, economii)
-  if (s > 0) return "Venituri";
+  if (s > 0 && !RAMBURSARE.test(n)) return "Venituri";
   for (const [cat, re] of REGULI_RE) if (re.some(r => r.test(n))) return cat;
   return "Altele";
 }
@@ -298,13 +303,17 @@ function tranzactii(rows, m) {
   const out = []; out.sarite = 0; out.straine = 0; out.anulate = 0; out.exemplu = "";
   const corp = rows.slice(m.start), us = ordineUS(corp, m.data);
   out.us = us;
+  // Rând de continuare (o tranzacție pe mai multe rânduri, de ex. „Terminal: …”): doar descrierea e completată.
+  // Se lipește de tranzacția de deasupra doar dacă fișierul chiar e scris așa (destule rânduri de felul ăsta),
+  // și niciodată un rând de total sau de sold.
+  const continuare = r => !r[m.data] && r[m.desc] && r.every((c, k) => k === m.desc || !c) && !/^ (total|subtotal|sold|rulaj)/.test(norm(r[m.desc]));
+  const nCont = corp.filter(continuare).length, multi = nCont >= 2 && nCont >= 0.25 * corp.filter(r => zi(r[m.data], us)).length;
   let prev = null;                                    // ultima tranzacție citită, sau „sarit” dacă rândul a fost lăsat deoparte
   for (const r of corp) {
     const d = zi(r[m.data], us);
     let s = m.suma >= 0 ? suma(r[m.suma]) : null;
     if (m.suma < 0) { const de = suma(r[m.debit]), cr = suma(r[m.credit]); s = cr ? Math.abs(cr) : de ? -Math.abs(de) : null; }
-    // Rând de continuare (o tranzacție pe mai multe rânduri, de ex. „Terminal: …”): doar descrierea e completată.
-    if (!r[m.data] && s === null && r[m.desc] && r.every((c, k) => k === m.desc || !c)) {
+    if (multi && continuare(r)) {
       if (prev && prev !== "sarit") { prev.desc += " " + r[m.desc]; prev.cat = categorie(prev.desc, prev.s); }
       if (prev) continue;
     }
@@ -323,14 +332,26 @@ function tranzactii(rows, m) {
 // („Plata la POS non-BT cu card VISA 4111”, date), apoi până la primul cuvânt cu cifre. Cel mult 4 cuvinte.
 const GENERICE = new Set(["plata", "plată", "plati", "plăți", "la", "pos", "non-bt", "nonbt", "non", "bt", "cu", "card", "visa", "mastercard", "maestro",
   "debit", "cardul", "cumparare", "cumpărare", "comerciant", "tid", "epos", "online", "incasare", "încasare", "tranzactie", "tranzacție", "transfer", "catre", "către",
-  "ordin", "de", "nr", "factura", "factură", "ref", "iban", "ordonator", "beneficiar", "op", "inter", "canal", "electronic", "terminal", "retragere", "numerar", "-"]);
+  "ordin", "de", "nr", "factura", "factură", "ref", "iban", "ordonator", "beneficiar", "op", "inter", "intra", "canal", "electronic", "terminal", "retragere", "numerar",
+  "p2p", "btpay", "direct", "anulare", "refund", "from", "retur", "returnare", "rambursare", "stornare", "storno", "-"]);
 const generic = x => GENERICE.has(x.toLowerCase().replace(/[:.]+$/, ""));
-// Coduri de sărit în prefix: fără litere (card, dată, sumă), etichetă lipită de cod („TID:7416”, „REF:AB12”) sau IBAN.
-// Un cuvânt LITERE+CIFRE („OMV4021”) nu e cod: e comerciantul cu filiala lipită.
-const cod = x => !/\p{L}/u.test(x) || /^\p{L}{2,6}[:#]\S*\d/u.test(x) || /^[a-z]{2}\d{2}[a-z0-9]{10,}$/i.test(x);
+// Coduri de sărit în prefix: fără litere (card, dată, sumă), care încep cu o cifră („4111XXXXXXXX1234”), cu 5 cifre
+// sau mai multe („OP12345”, IBAN) sau o etichetă lipită de cod („TID:7416”, „REF:AB12”).
+// Un cuvânt LITERE + cel mult 4 cifre („OMV4021”, „LIDL0087”) nu e cod: e comerciantul cu filiala lipită.
+const cod = x => !/\p{L}/u.test(x) || /^\d/.test(x) || (x.match(/\d/g) || []).length >= 5 || /^\p{L}{2,6}[:#]\S*\d/u.test(x);
+// Etichete după care urmează chiar numele („Beneficiar: POPESCU ION”, „Terminal: KAUFLAND”), ca la ING.
+const ETICHETA = /(?:^|\s)(?:beneficiar|ordonator|terminal|comerciant|merchant|platitor|plătitor|payee|payer)\s*:\s*/i;
 function comerciant(desc) {
-  const d = String(desc).split(",")[0].replace(/[;|]/g, " ");
-  const w = d.split(/\s+/).filter(Boolean);
+  let t = String(desc);
+  const et = t.match(ETICHETA);
+  if (et && t.slice(et.index + et[0].length).trim()) t = t.slice(et.index + et[0].length);
+  t = t.split(/\s+(?:in contul|din contul|banca|detalii|data|autorizare|nr\.? card|referinta|iban|cont)\s*:/i)[0];   // până la eticheta următoare
+  const d = t.split(",")[0];
+  // „;” și „|” despart câmpuri (la BT: „Plata la POS…;EPOS … KAUFLAND…;REF: …”): sar câmpurile doar cu cuvinte generice și coduri.
+  const segs = d.split(/[;|]/), doarPrefix = x => x.split(/\s+/).filter(Boolean).every(y => generic(y) || cod(y));
+  let k = 0;
+  while (k < segs.length - 1 && doarPrefix(segs[k])) k++;
+  const w = segs[k].split(/\s+/).filter(Boolean);
   // 1. Sar prefixul băncii: cuvinte generice și coduri.
   let i = 0;
   while (i < w.length && (generic(w[i]) || cod(w[i]))) i++;
@@ -414,11 +435,12 @@ function arata(luna) {
 }
 $("lista").addEventListener("change", e => {
   if (!e.target.matches("select.cat")) return;
-  const t = TX[+e.target.dataset.i]; if (!t) return;
+  const idx = e.target.dataset.i, t = TX[+idx]; if (!t) return;
   MELE[norm(comerciant(t.desc))] = e.target.value;
   const ok = salveaza();
   for (const x of TX) x.cat = categorie(x.desc, x.s);
   arata($("luna").value);
+  document.querySelector(`#lista select.cat[data-i="${idx}"]`)?.focus();   // lista s-a redesenat: focusul rămâne pe rând
   $("stare-reguli").textContent = ok ? `„${comerciant(t.desc)}” merge de acum la ${e.target.value.toLowerCase()}.` : `Am mutat „${comerciant(t.desc)}”, dar browserul nu mă lasă să țin minte corectura.`;
 });
 let uitaPas = 0;
@@ -488,7 +510,7 @@ $("aplica").addEventListener("click", () => {
   m.start = zi(prima[m.data]) ? ANTET_RAND : ANTET_RAND + 1;
   const tx = tranzactii(RANDURI, m);
   porneste(tx, SURSA.replace(/^Din fișierul |\.$/g, "").replace(/:.*$/, ""));
-  if (tx.length) $("mapare-band").hidden = true;
+  if (tx.length) { $("mapare-band").hidden = true; $("titlu-luna").focus(); }
 });
 async function citeste(file) {
   const buf = await file.arrayBuffer();

@@ -112,6 +112,25 @@ function compara(ce, avem, vrem) {
     eq("comercianți (runda 4)", r4.com, ["OMV", "LIDL", "XYZ", "MEGAIMAGE", "EMAG.RO VOLUNTARI RO", "KAUFLAND BUCURESTI RO", "KAUFLAND", "ATM BT", "POPESCU ION CHIRIE", "KAUFLAND BUCURESTI"]);
     eq("categorii (runda 4)", r4.cat, ["Alimente", "Transferuri", "Transferuri", "Transferuri", "Altele", "Venituri"]);
     eq("date lună/zi/an", r4.us, ["2026-11-25", "2026-03-11", "2026-11-03"]);
+    // Review runda 5: carduri mascate cu litere, coduri lungi, P2P, ING cu „Beneficiar:”, câmpuri BT cu „;”; economii, top-up, rambursări
+    const r5 = await p.evaluate(() => {
+      const b = window.__buget;
+      const D = [["Plata la POS non-BT cu card VISA 4111XXXXXXXX1234 KAUFLAND", -10], ["Plata la POS non-BT cu card VISA 4111XXXXXXXX1234 LIDL PIPERA", -10],
+        ["OP12345 POPESCU ION", -10], ["FT26300ABC ENEL ENERGIE", -10], ["P2P BTPay;POPESCU ANA", -10], ["P2P BTPay;GEORGESCU DAN", -10],
+        ["Transfer Home'Bank Beneficiar: POPESCU ION In contul: RO49BTRL0000000000000001 Banca: BTRL Detalii: chirie", -2000],
+        ["Plata debit direct Beneficiar: ENEL ENERGIE MUNTENIA In contul: RO11", -150], ["Plata OP intra - canal electronic;POPESCU ION;chirie", -2000],
+        ["Transfer către contul de economii", -1000], ["Vodafone Top Up", -20], ["Apple Pay top-up by *1234", 300], ["Refund from eMAG", 450],
+        ["Anulare tranzactie POS;EPOS 02/10/2026 74160000 TID:74160000 EMAG.RO VOLUNTARI RO 899,99 RON", 899.99], ["Retur DEDEMAN", 56.8],
+        ["Dobândă cont economii", 3.2], ["Constituire depozit", -5000]];
+      return D.map(([d, s]) => [b.comerciant(d), b.categorie(d, s)]);
+    });
+    eq("comercianți (runda 5)", r5.map(x => x[0]).slice(0, 9), ["KAUFLAND", "LIDL PIPERA", "POPESCU ION", "ENEL ENERGIE", "POPESCU ANA", "GEORGESCU DAN", "POPESCU ION", "ENEL ENERGIE MUNTENIA", "POPESCU ION"]);
+    eq("categorii (runda 5)", r5.map(x => x[1]).slice(9), ["Transferuri", "Utilități", "Transferuri", "Cumpărături", "Cumpărături", "Cumpărături", "Venituri", "Transferuri"]);
+    // Un rând de total doar cu text nu se lipește de tranzacția de deasupra: e sărit și spus
+    await p.setInputFiles("#fisier", { name: "total.csv", mimeType: "text/csv", buffer: Buffer.from("Data;Descriere;Debit;Credit\n06.11.2026;KAUFLAND;45,00;\n07.11.2026;PAPETARIA ION SRL;23,50;\n;Total retrageri numerar si plati;;\n") });
+    await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("total.csv"));
+    if (!(await p.textContent("#sursa")).includes("Am sărit 1 rând")) erori.push("rândul „Total…” nu e spus ca sărit");
+    if (JSON.parse(await p.getAttribute("#totaluri", "data-json"))["Altele"] !== -23.5) erori.push("rândul „Total…” s-a lipit de PAPETARIA (a schimbat categoria)");
     // Separatorul „;” fără ghilimele, cu mai multe virgule decât „;” pe rând
     const sep2 = await p.evaluate(() => window.__buget.parseCSV("Data;Descriere;Suma\n03.11.2026;PLATA, CARD, KAUFLAND, BUC;-45,00\n04.11.2026;LIDL, SECTOR, 1, RO;-12,00\n").map(r => r.length));
     eq("separator „;” cu multe virgule", sep2, [3, 3, 3]);

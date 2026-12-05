@@ -38,7 +38,7 @@ Formatele încercate în teste (toate cu date fictive; niciunul nu e un extras r
   - descrieri cu „;” înăuntru, ca în exemplele publice („…card VISA;EPOS 02/10/2026 … TID:… NETFLIX.COM … RRN:…;REF: …”), cu debitul cu minus;
 - o bancă românească cu rânduri înainte de antet, debit și credit separate, sume „1.234,56” și codare Windows-1250;
 - un antet cu „Suma debit” și „Suma credit”;
-- o tranzacție pe mai multe rânduri (data în litere, apoi rânduri cu „Nr. card”, „Terminal: …”), cum descriu exportul ING alte programe publice. Nu e verificat pe un extras ING real;
+- o tranzacție pe mai multe rânduri (data în litere, apoi rânduri cu „Nr. card”, „Terminal: …” sau „Beneficiar: …”), cum descriu exportul ING alte programe publice. Nu e verificat pe un extras ING real. Rândurile de total sau de sold nu se lipesc de tranzacții;
 - un fișier cu ghilimele;
 - un fișier cu antet necunoscut;
 - date scrise lună/zi/an (de exemplu dintr-un Google Sheets în engleză). Pagina le recunoaște când o zi trece de 12 și spune asta sub titlu.
@@ -47,9 +47,14 @@ Formatele încercate în teste (toate cu date fictive; niciunul nu e un extras r
 
 Se aleg după numele comerciantului, de exemplu: Kaufland, Lidl → Alimente; OMV, Bolt, STB → Transport; Enel, Digi → Utilități; Netflix, Spotify → Abonamente; Glovo, Tazz → Restaurante și livrări. Ce nu e recunoscut ajunge la „Altele”, de unde îl muți tu o dată. Sumele pozitive sunt venituri.
 
-**Transferurile** (economii, transfer între conturile tale, schimb valutar, alimentări Revolut) nu intră nici la cheltuieli, nici la venituri, ci apar separat: „Mutat în alte conturi” și „Adus din alte conturi”. Un transfer către altă persoană (chiria, de exemplu) e cheltuială și ajunge la „Altele”. Dacă e de fapt către alt cont al tău, mută-l o dată la „Transferuri” și pagina ține minte.
+**Transferurile** nu intră nici la cheltuieli, nici la venituri, ci apar separat: „Mutat în alte conturi” și „Adus din alte conturi”. Sunt socotite transferuri:
+- contul sau depozitul de economii;
+- transferul între conturile tale;
+- schimbul valutar și alimentările Revolut („Top-Up by …”).
 
-Comparația cu luna trecută folosește aceeași socoteală ca totalul lunii: o rambursare scade din categoria ei.
+Un transfer către altă persoană (chiria, de exemplu) e cheltuială și ajunge la „Altele”. Dacă e de fapt către alt cont al tău, mută-l o dată la „Transferuri”. Pagina ține minte corectura după numele beneficiarului, așa că alte transferuri, către alte persoane, nu se mută odată cu el.
+
+**Rambursările** (refund, retur, anulare, stornare) nu sunt venituri: scad din categoria comerciantului. Dobânda și cashback-ul sunt venituri. Comparația cu luna trecută folosește aceeași socoteală ca totalul lunii.
 
 **Se repetă lunar** înseamnă:
 - același comerciant în cel puțin două luni;
