@@ -19,10 +19,19 @@ Făcut: etapele 1, 2, 3 și 5 (în review); etapa 4 (PDF) e sărită până vine
 
 - Etapa 5: README (ce face, cum se folosește, cum scoți CSV-ul din bancă, regulile).
 
-Review: rundele 1–6 sunt în `review.md`.
-- Etapa 5 e `done` din runda 4, iar etapele 1 și 2 din runda 6.
-- Regresia din runda 6 la etapa 3 e reparată și etapa 3 e din nou în `review`. Artefactul e republicat (versiunea 9).
-- Următorul pas: un revizor nou verifică etapa 3. Dacă e ok, ideea trece la `in_review` pentru utilizator.
+**Stare la 5.12, ~05:40 (rularea de sâmbătă 04:10): toate etapele obligatorii sunt `done`.**
+- Etapa 5 a trecut review-ul în runda 4, etapele 1 și 2 în runda 6, iar etapa 3 în runda 7.
+- Runda 8 a verificat schimbările de după runda 7.
+- Ideea e `in_review` și așteaptă ca utilizatorul să încerce pagina pe extrasul lui. Artefactul e la versiunea 11.
+- Următorul pas e doar la cerere: feedback-ul utilizatorului sau etapa 4 (PDF), dacă trimite un extras exemplu.
+
+Runda 7–8, ce s-a mai schimbat:
+- Bolt:
+  - „BOLT.EU/O/…” (curse) și „BOLT.EU/D/…” (mâncare) dau numele „BOLT.EU/O” și „BOLT.EU/D”, iar D merge la Restaurante;
+  - `marca` = litere (cu un punct sau cel puțin 4 litere, nu REF, RRN, AUT, TID, OP, NR sau FT) urmate de „/” sau „*”: nu e cod.
+- Tipul operației (primul câmp până la „;”) se sare doar dacă mai are cel mult un cuvânt negeneric.
+- Cuvintele de produs ale cardului sunt generice.
+- Chei noi: „food bolt eu”, „transfer intern”, „alimentare cont”.
 
 Runda 6, ce s-a schimbat:
 - `comerciant()`:

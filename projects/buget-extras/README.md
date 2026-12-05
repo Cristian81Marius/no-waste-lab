@@ -45,7 +45,7 @@ Formatele încercate în teste (toate cu date fictive; niciunul nu e un extras r
 
 ## Categoriile
 
-Se aleg după numele comerciantului, de exemplu: Kaufland, Lidl → Alimente; OMV, Bolt, STB → Transport; Enel, Digi → Utilități; Netflix, Spotify → Abonamente; Glovo, Tazz → Restaurante și livrări. Ce nu e recunoscut ajunge la „Altele”, de unde îl muți tu o dată. Sumele pozitive sunt venituri.
+Se aleg după numele comerciantului, de exemplu: Kaufland, Lidl → Alimente; OMV, Bolt (curse), STB → Transport; Bolt Food (BOLT.EU/D) → Restaurante; Enel, Digi → Utilități; Netflix, Spotify → Abonamente; Glovo, Tazz → Restaurante și livrări. Ce nu e recunoscut ajunge la „Altele”, de unde îl muți tu o dată. Sumele pozitive sunt venituri.
 
 **Transferurile** nu intră nici la cheltuieli, nici la venituri, ci apar separat: „Mutat în alte conturi” și „Adus din alte conturi”. Sunt socotite transferuri:
 - contul sau depozitul de economii;

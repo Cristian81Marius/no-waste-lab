@@ -178,9 +178,9 @@ CARD_PAYMENT,Current,2026-11-28 15:20:00,2026-11-28 15:20:00,PAPETARIA ION SRL,-
 // Categoriile, în ordinea în care se verifică (prima potrivire câștigă). Cheile de cel mult 5 litere se caută
 // ca un cuvânt întreg („atm”, nu „atmosfera”); cele mai lungi, la început de cuvânt („youtube” în „youtubepremium”).
 const REGULI = [
-  ["Transferuri", ["transfer intre conturi", "conturi proprii", "contul propriu", "cont propriu", "economii", "economisire", "constituire depozit", "lichidare depozit", "depozit la termen",
+  ["Transferuri", ["transfer intre conturi", "transfer intern", "alimentare cont", "conturi proprii", "contul propriu", "cont propriu", "economii", "economisire", "constituire depozit", "lichidare depozit", "depozit la termen",
     "exchanged to", "exchanged from", "top up by", "topup by", "savings", "vault", "pocket"]],
-  ["Restaurante și livrări", ["glovo", "tazz", "bolt food", "bolt eu d", "foodpanda", "mcdonald", "kfc", "burger", "pizza", "restaurant", "starbucks", "5 to go", "salad box", "cafenea", "bistro"]],
+  ["Restaurante și livrări", ["glovo", "tazz", "bolt food", "bolt eu d", "food bolt eu", "foodpanda", "mcdonald", "kfc", "burger", "pizza", "restaurant", "starbucks", "5 to go", "salad box", "cafenea", "bistro"]],
   ["Abonamente", ["netflix", "spotify", "youtube", "disney", "hbo", "max com", "voyo", "prime video", "amazon prime", "apple com bill", "icloud", "microsoft", "adobe", "openai", "chatgpt", "anthropic", "claude ai"]],
   ["Alimente", ["kaufland", "lidl", "mega image", "carrefour", "auchan", "penny", "profi", "la doi pasi", "megaimage", "selgros", "metro cash", "cora", "annabella", "freshful", "sezamo"]],
   ["Transport", ["omv", "petrom", "mol", "rompetrol", "lukoil", "socar", "gazprom", "bolt", "uber", "stb", "metrorex", "cfr", "parcare", "rovinieta", "taxi"]],
@@ -335,7 +335,7 @@ function tranzactii(rows, m) {
 // Numele comerciantului: până la prima virgulă, fără cuvintele generice ale băncii de la început
 // („Plata la POS non-BT cu card VISA 4111”, date), apoi până la primul cuvânt cu cifre. Cel mult 4 cuvinte.
 const GENERICE = new Set(["plata", "plată", "plati", "plăți", "la", "pos", "non-bt", "nonbt", "non", "bt", "cu", "card", "visa", "mastercard", "maestro",
-  "debit", "cardul", "cumparare", "cumpărare", "comerciant", "tid", "epos", "online", "incasare", "încasare", "tranzactie", "tranzacție", "transfer", "catre", "către",
+  "debit", "cardul", "electron", "classic", "gold", "platinum", "business", "world", "elite", "star", "forte", "cumparare", "cumpărare", "comerciant", "tid", "epos", "online", "incasare", "încasare", "tranzactie", "tranzacție", "transfer", "catre", "către",
   "ordin", "de", "nr", "factura", "factură", "ref", "iban", "ordonator", "beneficiar", "op", "inter", "intra", "canal", "electronic", "terminal", "retragere", "numerar",
   "p2p", "btpay", "direct", "anulare", "refund", "from", "retur", "returnare", "rambursare", "stornare", "storno", "-"]);
 const generic = x => GENERICE.has(x.toLowerCase().replace(/[:.]+$/, ""));
@@ -343,7 +343,7 @@ const generic = x => GENERICE.has(x.toLowerCase().replace(/[:.]+$/, ""));
 // sau mai multe („OP12345”, IBAN) sau o etichetă lipită de cod („TID:7416”, „REF:AB12”).
 // Un cuvânt LITERE + cel mult 4 cifre („OMV4021”, „LIDL0087”) nu e cod: e comerciantul cu filiala lipită.
 // Excepție: o marcă urmată de „/” sau „*” și un număr de comandă („BOLT.EU/D/2611081930”) e comerciantul.
-const marca = x => /^\p{L}{2}[\p{L}.]*[\/*]/u.test(x);
+const marca = x => { const m = x.match(/^(\p{L}[\p{L}.]+)[\/*]/u); return !!m && (m[1].includes(".") || m[1].length >= 4) && !/^(ref|rrn|auth?|tid|op|nr|ft)$/i.test(m[1]); };
 const cod = x => !/\p{L}/u.test(x) || /^\d/.test(x) || /^[x*•]{3,}[\d-]*$/i.test(x) || /^(?:[x*•]{4}-){2,}/i.test(x) || (!marca(x) && (x.match(/\d/g) || []).length >= 5) || /^\p{L}{2,6}[:#]\S*\d/u.test(x);
 // Etichete după care urmează chiar numele („Beneficiar: POPESCU ION”, „Terminal: KAUFLAND”), ca la ING.
 const ETICHETA = /(?:^|\s)(?:beneficiar|ordonator|terminal|comerciant|merchant|platitor|plătitor|payee|payer)\s*:\s*/i;

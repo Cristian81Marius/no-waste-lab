@@ -139,8 +139,11 @@ function compara(ce, avem, vrem) {
     });
     eq("comercianți (runda 6–7)", r6, ["POPESCU ION", "IONESCU MARIA", "POPESCU ANA", "ENEL ENERGIE MUNTENIA", "KAUFLAND BUCURESTI", "KAUFLAND", "LIDL", "KAUFLAND",
                                        "BOLT.EU/D", "BOLT.EU/O", "POPESCU ION", "IONESCU MARIA", "DEDEMAN"]);
-    const bolt = await p.evaluate(() => ["BOLT.EU/D/2611081930 TALLINN EE", "BOLT.EU/O/2611091200 TALLINN EE"].map(d => window.__buget.categorie(d, -20)));
-    eq("Bolt Food / Bolt", bolt, ["Restaurante și livrări", "Transport"]);
+    const bolt = await p.evaluate(() => ["BOLT.EU/D/2611081930 TALLINN EE", "BOLT.EU/O/2611091200 TALLINN EE", "FOOD.BOLT.EU/2611 TALLINN", "Transfer intern - canal electronic;Alimentare cont personal"].map(d => window.__buget.categorie(d, -20)));
+    eq("Bolt Food / Bolt / transfer intern", bolt, ["Restaurante și livrări", "Transport", "Restaurante și livrări", "Transferuri"]);
+    // Runda 8: coduri scurte cu „/” nu sunt mărci; cuvintele de produs ale cardului sunt generice
+    const r8 = await p.evaluate(() => ["Plata la POS RRN/331100000001 KAUFLAND", "OP/1234567 POPESCU ION", "Plata la POS non-BT cu card VISA BUSINESS ELECTRON;EPOS 03/11/2026 TID:1 KAUFLAND BUCURESTI", "EMAG*1234567 BUCURESTI"].map(d => window.__buget.comerciant(d)));
+    eq("comercianți (runda 8)", r8, ["KAUFLAND", "POPESCU ION", "KAUFLAND BUCURESTI", "EMAG"]);
     await p.setInputFiles("#fisier", { name: "refund.csv", mimeType: "text/csv", buffer: Buffer.from("Type,Completed Date,Description,Amount,Currency,State\nCARD_PAYMENT,2026-11-03 10:00:00,Emag,-300.00,RON,COMPLETED\nCARD_REFUND,2026-11-08 10:00:00,Emag,120.00,RON,COMPLETED\n") });
     await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("refund.csv"));
     const rf = JSON.parse(await p.getAttribute("#totaluri", "data-json"));

@@ -123,3 +123,21 @@ Sugestii:
 - Bolt: „BOLT.EU/O/…” (curse) și „BOLT.EU/D/…” (mâncare) dădeau orașul („TALLINN EE”), iar Bolt Food ajungea la Transport;
 - regula pentru tipul operației e largă când primul câmp conține chiar numele („Transfer catre POPESCU ION;chirie”);
 - măștile cu cratimă.
+
+## 5 decembrie 2026, runda 8 (revizor nou, aceeași rulare)
+
+A verificat schimbarea făcută după runda 7: Bolt cursă și Bolt Food, regula mai strictă pentru tipul operației și măștile de card cu cratimă.
+
+Verdict: **etapele 1, 2 și 3 ok**.
+- Pe 40 de extrase fictive, comparate rând cu rând între versiunea veche și cea nouă, se schimbă doar rândurile Bolt: Bolt Food trece de la Transport la Restaurante.
+- 61 de corecturi pe BT, BCR, ING și Revolut: niciuna nu mută alți comercianți, nicio regulă nu se pierde la reîncărcare, n-apar erori.
+- Pagina merge fără stocare, exportul are categoriile, nu face cereri în rețea după încărcare și nu are scroll la 375 px.
+
+Apoi constructorul a preluat trei sugestii mici, doar completări de liste, cu teste:
+- un cod scurt urmat de „/” sau „*” (RRN/, OP/, AUT*, REF/, FT/) nu mai e luat drept marcă;
+- cuvintele de produs ale cardului (electron, classic, gold, platinum, business, world, elite, star, forte) sunt generice;
+- chei noi: „food bolt eu”, „transfer intern”, „alimentare cont”.
+
+După ele, testele, cele 61 de corecturi și extrasele revizorilor dau aceleași rezultate.
+
+**Toate etapele obligatorii sunt `done`.** Etapa 4 (PDF) rămâne opțională și așteaptă un extras exemplu.
