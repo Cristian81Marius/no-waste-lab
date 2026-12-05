@@ -110,3 +110,16 @@ Verdict:
   - cardurile mascate cu „XXXX” separat de cifre;
   - contrastul conturului de focus pe fundal alb;
   - focusul după „Uită corecturile”.
+
+## 5 decembrie 2026, runda 7 (revizor nou, aceeași rulare)
+
+Verdict: **etapa 3 ok** → `done`. Etapele 1, 2 și 5 nu au regresii.
+- Regresia din runda 6 e reparată: „Plata instant;POPESCU ION;…” dă „POPESCU ION”, iar o corectură a chiriei îl mută doar pe el.
+- Cardurile mascate cu X, Revolut `CARD_REFUND` și focusul merg.
+- Pe 4 extrase noi (BT, BCR, ING, Revolut) au fost încercate 62 de corecturi. Nicio regulă nu s-a pierdut la reîncărcare și n-au apărut erori. Singurele coliziuni au fost între Bolt cursă și Bolt Food (vezi mai jos).
+- Merge fără stocare, exportul are categoriile, nu face cereri în rețea după încărcare și nu are scroll la 375 px.
+
+Sugestii:
+- Bolt: „BOLT.EU/O/…” (curse) și „BOLT.EU/D/…” (mâncare) dădeau orașul („TALLINN EE”), iar Bolt Food ajungea la Transport;
+- regula pentru tipul operației e largă când primul câmp conține chiar numele („Transfer catre POPESCU ION;chirie”);
+- măștile cu cratimă.

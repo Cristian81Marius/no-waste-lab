@@ -180,7 +180,7 @@ CARD_PAYMENT,Current,2026-11-28 15:20:00,2026-11-28 15:20:00,PAPETARIA ION SRL,-
 const REGULI = [
   ["Transferuri", ["transfer intre conturi", "conturi proprii", "contul propriu", "cont propriu", "economii", "economisire", "constituire depozit", "lichidare depozit", "depozit la termen",
     "exchanged to", "exchanged from", "top up by", "topup by", "savings", "vault", "pocket"]],
-  ["Restaurante și livrări", ["glovo", "tazz", "bolt food", "foodpanda", "mcdonald", "kfc", "burger", "pizza", "restaurant", "starbucks", "5 to go", "salad box", "cafenea", "bistro"]],
+  ["Restaurante și livrări", ["glovo", "tazz", "bolt food", "bolt eu d", "foodpanda", "mcdonald", "kfc", "burger", "pizza", "restaurant", "starbucks", "5 to go", "salad box", "cafenea", "bistro"]],
   ["Abonamente", ["netflix", "spotify", "youtube", "disney", "hbo", "max com", "voyo", "prime video", "amazon prime", "apple com bill", "icloud", "microsoft", "adobe", "openai", "chatgpt", "anthropic", "claude ai"]],
   ["Alimente", ["kaufland", "lidl", "mega image", "carrefour", "auchan", "penny", "profi", "la doi pasi", "megaimage", "selgros", "metro cash", "cora", "annabella", "freshful", "sezamo"]],
   ["Transport", ["omv", "petrom", "mol", "rompetrol", "lukoil", "socar", "gazprom", "bolt", "uber", "stb", "metrorex", "cfr", "parcare", "rovinieta", "taxi"]],
@@ -342,7 +342,9 @@ const generic = x => GENERICE.has(x.toLowerCase().replace(/[:.]+$/, ""));
 // Coduri de sărit în prefix: fără litere (card, dată, sumă), care încep cu o cifră („4111XXXXXXXX1234”), cu 5 cifre
 // sau mai multe („OP12345”, IBAN) sau o etichetă lipită de cod („TID:7416”, „REF:AB12”).
 // Un cuvânt LITERE + cel mult 4 cifre („OMV4021”, „LIDL0087”) nu e cod: e comerciantul cu filiala lipită.
-const cod = x => !/\p{L}/u.test(x) || /^\d/.test(x) || /^[x*•]{3,}\d*$/i.test(x) || (x.match(/\d/g) || []).length >= 5 || /^\p{L}{2,6}[:#]\S*\d/u.test(x);
+// Excepție: o marcă urmată de „/” sau „*” și un număr de comandă („BOLT.EU/D/2611081930”) e comerciantul.
+const marca = x => /^\p{L}{2}[\p{L}.]*[\/*]/u.test(x);
+const cod = x => !/\p{L}/u.test(x) || /^\d/.test(x) || /^[x*•]{3,}[\d-]*$/i.test(x) || /^(?:[x*•]{4}-){2,}/i.test(x) || (!marca(x) && (x.match(/\d/g) || []).length >= 5) || /^\p{L}{2,6}[:#]\S*\d/u.test(x);
 // Etichete după care urmează chiar numele („Beneficiar: POPESCU ION”, „Terminal: KAUFLAND”), ca la ING.
 const ETICHETA = /(?:^|\s)(?:beneficiar|ordonator|terminal|comerciant|merchant|platitor|plătitor|payee|payer)\s*:\s*/i;
 function comerciant(desc) {
@@ -354,7 +356,7 @@ function comerciant(desc) {
   // „;” și „|” despart câmpuri (la BT: „Plata la POS…;EPOS … KAUFLAND…;REF: …”): sar câmpurile doar cu cuvinte generice și coduri.
   const segs = d.split(/[;|]/), doarPrefix = x => x.split(/\s+/).filter(Boolean).every(y => generic(y) || cod(y));
   // Primul câmp e tipul operației („Plata instant”, „Transfer BT Pay”) dacă începe cu un cuvânt generic și după el vine un nume.
-  const tip = k => k === 0 && generic(segs[0].trim().split(/\s+/)[0] || "") && !doarPrefix(segs[1]);
+  const tip = k => { const c = segs[0].trim().split(/\s+/); return k === 0 && generic(c[0] || "") && !doarPrefix(segs[1]) && c.filter(y => !generic(y) && !cod(y)).length <= 1; };
   let k = 0;
   while (k < segs.length - 1 && (doarPrefix(segs[k]) || tip(k))) k++;
   const w = segs[k].split(/\s+/).filter(Boolean);
@@ -367,7 +369,7 @@ function comerciant(desc) {
   if (out.length) return out.join(" ");
   // 3. Primul cuvânt are cifre („OMV4021”, „BOLT.EU/O/2611”): literele de la începutul lui.
   const cu = w[i] || w.find(x => /\p{L}/u.test(x) && !generic(x));
-  return cu ? (cu.match(/^[\p{L}.*&'-]+/u) || [cu])[0].replace(/[.*&'-]+$/, "") || cu : d.trim();
+  return cu ? (cu.match(/^[\p{L}.*&'-]+(?:\/\p{L}(?=\/))?/u) || [cu])[0].replace(/[.*&'-]+$/, "") || cu : d.trim();   // „BOLT.EU/D”
 }
 // Plăți care se repetă: același comerciant în cel puțin 2 luni, cel mult 2 pe lună, sumă în ±3%,
 // toate în aceeași săptămână a lunii (30 și 2 sunt aproape). Fără transferuri și retrageri de numerar.

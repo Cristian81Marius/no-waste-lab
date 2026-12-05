@@ -93,7 +93,7 @@ function compara(ce, avem, vrem) {
     eq("date", r.date, ["2026-11-03", "2026-11-03", "2026-11-03", "2026-11-04", "2026-11-03", "2026-11-03", "2026-11-03", null, null, "2026-11-03", null, null]);
     eq("categorii", r.cat, ["Altele", "Altele", "Altele", "Altele", "Altele", "Sănătate", "Restaurante și livrări", "Transport", "Abonamente", "Sănătate", "Cumpărături", "Sănătate", "Utilități", "Transport", "Alimente", "Altele"]);
     eq("comercianți", r.com, ["KAUFLAND BUCURESTI", "PAPETARIA ION", "NETFLIX.COM AMSTERDAM", "SPOTIFY", "OMV", "OMV", "BOLT.EU", "BOLT.EU",
-                                 "MEGA IMAGE", "POPESCU ION CHIRIE", "CONT ECONOMII", "ENEL ENERGIE", "DIGI ROMANIA", "NETFLIX.COM"]);
+                                 "MEGA IMAGE", "POPESCU ION CHIRIE", "CONT ECONOMII", "ENEL ENERGIE", "DIGI ROMANIA", "NETFLIX.COM"].map(x => x === "BOLT.EU" ? "BOLT.EU/O" : x));
     eq("separator cu virgule în ghilimele", r.sep, [3, 3, 3]);
     // Review runda 4: coduri lipite de nume, „;” în descrierea BT, prefixe, transferuri Revolut, date americane
     const r4 = await p.evaluate(() => {
@@ -131,9 +131,16 @@ function compara(ce, avem, vrem) {
       const b = window.__buget;
       return ["Plata instant;POPESCU ION;RO49BTRL0000000000000001;chirie;REF: 1", "Plata instant;IONESCU MARIA;RO49BTRL0000000000000002;cadou;REF: 2",
               "Transfer BT Pay;POPESCU ANA;REF: 6", "Plata factura - BT Pay;ENEL ENERGIE MUNTENIA;REF: 8", "Plata la POS non-BT cu card VISA ELECTRON;EPOS 03/11/2026 TID:1234 KAUFLAND BUCURESTI",
-              "Plata la POS cu card 4111 XXXX XXXX 1234 KAUFLAND", "Plata la POS cu card XXXXXXXXXXXX1234 LIDL", "Plata KAUFLAND;REF: 1"].map(d => b.comerciant(d));
+              "Plata la POS cu card 4111 XXXX XXXX 1234 KAUFLAND", "Plata la POS cu card XXXXXXXXXXXX1234 LIDL", "Plata KAUFLAND;REF: 1",
+              // runda 7: Bolt cursă / Bolt Food, primul câmp cu numele, mască cu cratimă
+              "Plata la POS non-BT cu card VISA;EPOS 08/11/2026 74160008 TID:74160008 BOLT.EU/D/2611081930 TALLINN EE 85,00 RON;REF: 9",
+              "Plata la POS non-BT cu card VISA;EPOS 09/11/2026 74160009 TID:74160009 BOLT.EU/O/2611091200 TALLINN EE 21,00 RON;REF: 10",
+              "Transfer catre POPESCU ION;chirie", "Transfer catre IONESCU MARIA;chirie", "Plata cu card XXXX-XXXX-XXXX-1234 DEDEMAN"].map(d => b.comerciant(d));
     });
-    eq("comercianți (runda 6)", r6, ["POPESCU ION", "IONESCU MARIA", "POPESCU ANA", "ENEL ENERGIE MUNTENIA", "KAUFLAND BUCURESTI", "KAUFLAND", "LIDL", "KAUFLAND"]);
+    eq("comercianți (runda 6–7)", r6, ["POPESCU ION", "IONESCU MARIA", "POPESCU ANA", "ENEL ENERGIE MUNTENIA", "KAUFLAND BUCURESTI", "KAUFLAND", "LIDL", "KAUFLAND",
+                                       "BOLT.EU/D", "BOLT.EU/O", "POPESCU ION", "IONESCU MARIA", "DEDEMAN"]);
+    const bolt = await p.evaluate(() => ["BOLT.EU/D/2611081930 TALLINN EE", "BOLT.EU/O/2611091200 TALLINN EE"].map(d => window.__buget.categorie(d, -20)));
+    eq("Bolt Food / Bolt", bolt, ["Restaurante și livrări", "Transport"]);
     await p.setInputFiles("#fisier", { name: "refund.csv", mimeType: "text/csv", buffer: Buffer.from("Type,Completed Date,Description,Amount,Currency,State\nCARD_PAYMENT,2026-11-03 10:00:00,Emag,-300.00,RON,COMPLETED\nCARD_REFUND,2026-11-08 10:00:00,Emag,120.00,RON,COMPLETED\n") });
     await p.waitForFunction(() => document.getElementById("sursa").textContent.includes("refund.csv"));
     const rf = JSON.parse(await p.getAttribute("#totaluri", "data-json"));
