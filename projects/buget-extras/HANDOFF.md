@@ -19,7 +19,31 @@ Făcut: etapele 1, 2, 3 și 5 (în review); etapa 4 (PDF) e sărită până vine
 
 - Etapa 5: README (ce face, cum se folosește, cum scoți CSV-ul din bancă, regulile).
 
-Review runda 1: probleme reparate (vezi `review.md`). Următorul pas: runda 2 de review pe etapele 1, 2, 3 și 5. Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
+Review: rundele 1–4 sunt în `review.md`. Etapa 5 e `done` (runda 4). Problemele din runda 4 la etapele 1–3 sunt reparate (sâmbătă 5.12, rularea de 04:10), iar etapele 1, 2 și 3 sunt din nou în `review`. Artefactul e republicat (versiunea 7).
+Următorul pas: un revizor nou verifică etapele 1, 2 și 3. Dacă sunt ok → `done`, iar ideea trece la `in_review` pentru utilizator. Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
+
+Runda 4, ce s-a schimbat:
+- `comerciant()`:
+  - „;” și „|” devin spații;
+  - în prefix se sar doar cuvintele fără litere, etichetele lipite de cod (`TID:…`, `REF:…`, `RRN:…`) și IBAN-urile;
+  - un cuvânt LITERE+CIFRE („OMV4021”) dă literele lui;
+  - numele se oprește la o etichetă („Data:”);
+  - cuvinte generice noi: debit, cardul, op, inter, canal, electronic, terminal, retragere, numerar, ordonator, beneficiar.
+- Transferuri:
+  - „transfer catre” nu mai e transfer, pentru că chiria sau banii trimiși cuiva sunt cheltuieli;
+  - au intrat: alimentările, schimbul valutar și economiile Revolut, plus „conturi proprii”;
+  - se verifică înaintea regulii „sumă pozitivă = venit”;
+  - în cifre apar „Mutat în” și „Adus din alte conturi”.
+- `detecteaza()`: „Suma debit” / „Suma credit” merg pe ramura debit/credit.
+- Comparația cu luna trecută folosește totalul net, ca titlul (`peCategorii` + `cheltuieli`).
+- Rândurile de continuare (doar descrierea, ca la ING) se lipesc de tranzacția de deasupra.
+- Datele lună/zi/an sunt ghicite pe toată coloana (`ordineUS`) și spuse sub titlu.
+- Interfața:
+  - câmpul de fișier se poate folosi de la tastatură și se golește după citire;
+  - cu panoul de coloane deschis, cifrele vechi se estompează.
+- Teste:
+  - formate noi: `bt_epos.csv`, `suma_debit.csv`, `multi_rand.csv`, plus Revolut cu transferuri;
+  - cazurile din runda 4: coliziunea PIPERA, rambursarea, datele US.
 
 Context:
 - Republicarea: același `file_path` (`projects/buget-extras/index.html`) cu unealta Artifact păstrează URL-ul.
@@ -28,4 +52,6 @@ Context:
 Capcane:
 - Sumele românești „1.234,56”; separatorul se detectează după frecvență în primele 20 de rânduri.
 - Ordinea regulilor contează: „TAZZ BY EMAG” trebuie să fie la restaurante, iar „STB ABONAMENT” la transport. De aceea nu folosim cuvântul-cheie „abonament”.
+- `zi()` e folosită și ca `.map(zi)`: al doilea argument e indexul, de aceea `us === true`.
+- Exporturile de bancă reale n-au fost văzute; formatele BT cu „;” și ING pe mai multe rânduri sunt după descrieri publice.
 - Fișierele Windows-1250 se citesc cu TextDecoder, după ce încercarea UTF-8 (fatal) eșuează.
