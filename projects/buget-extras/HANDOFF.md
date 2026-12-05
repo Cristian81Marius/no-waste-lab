@@ -19,7 +19,23 @@ Făcut: etapele 1, 2, 3 și 5 (în review); etapa 4 (PDF) e sărită până vine
 
 - Etapa 5: README (ce face, cum se folosește, cum scoți CSV-ul din bancă, regulile).
 
-Review: rundele 1–4 sunt în `review.md`. Etapa 5 e `done` (runda 4). Problemele din runda 4 la etapele 1–3 sunt reparate (sâmbătă 5.12, rularea de 04:10), iar etapele 1, 2 și 3 sunt din nou în `review`. Artefactul e republicat (versiunea 7).
+Review: rundele 1–5 sunt în `review.md`. Etapa 5 e `done` (runda 4). Problemele din rundele 4 și 5 la etapele 1–3 sunt reparate (sâmbătă 5.12, rularea de 04:10), iar etapele 1, 2 și 3 sunt din nou în `review`. Artefactul e republicat (versiunea 8).
+
+Runda 5, ce s-a schimbat:
+- `comerciant()`:
+  - după „Beneficiar:”, „Ordonator:” sau „Terminal:” ia textul de după etichetă, până la eticheta următoare („In contul:”, „Banca:”, „Detalii:”, „Data:”…);
+  - câmpurile despărțite de „;” sau „|” care au doar cuvinte generice și coduri se sar, iar numele vine din primul câmp rămas („P2P BTPay;POPESCU ANA” → „POPESCU ANA”);
+  - e cod și un cuvânt care începe cu o cifră („4111XXXXXXXX1234”) sau are cel puțin 5 cifre („OP12345”, „FT26300ABC”, IBAN);
+  - generice noi: intra, p2p, btpay, direct, anulare, refund, from, retur, rambursare, stornare.
+- `categorie()`:
+  - o sumă pozitivă cu refund / retur / anulare / stornare merge pe regulile comerciantului (rambursarea scade din categorie);
+  - dobânda și cashback-ul sunt venituri;
+  - transferurile au „economii” (prinde și „contul de economii”) și depozitele;
+  - „top up by” în loc de „top up”, ca să nu prindă reîncărcările de telefon.
+- Rândurile de continuare se lipesc doar dacă fișierul are cel puțin 2 și cel puțin un sfert din numărul tranzacțiilor, și niciodată rândurile Total, Sold sau Rulaj.
+- Interfața:
+  - focusul rămâne pe meniul de categorie după o corectură și trece pe titlu după „Folosește aceste coloane”;
+  - pe telefon se vede și comparația pe categorii.
 Următorul pas: un revizor nou verifică etapele 1, 2 și 3. Dacă sunt ok → `done`, iar ideea trece la `in_review` pentru utilizator. Etapa 4 (PDF, cu pdf.js) se face doar dacă utilizatorul trimite un extras exemplu anonimizat.
 
 Runda 4, ce s-a schimbat:
