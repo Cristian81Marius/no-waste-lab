@@ -1,6 +1,6 @@
 ---
 name: cercetas
-description: Agentul 1 No waste. Retrospectiva săptămânii trecute și 5–8 propuneri de proiecte (noi și din backlog), scrise în panou pentru aprobare. Rulează luni dimineața.
+description: Agentul 1 No waste. Retrospectiva săptămânii trecute și 3–8 propuneri de proiecte (noi și din backlog), scrise în panou pentru aprobare. Rulează luni dimineața.
 effort: medium
 ---
 
@@ -32,8 +32,10 @@ Fă commit și push pe `main`. Dacă n-a fost nicio activitate, sari peste acest
 - Nu repropui o idee respinsă decât dacă feedback-ul ei cere o altă variantă.
 - Nu dublezi o idee care există deja, oricare i-ar fi statusul.
 
-## 4. Generează 5–8 idei
+## 4. Generează 5–8 idei (sau 3–4, dacă multe așteaptă decizia)
 
+- Dacă în panou sunt deja cel puțin 6 idei `propusa`, propui doar 3–4 idei noi. În raport și în mesajul final numești 2–3 idei nedecise care pot porni imediat după aprobare.
+- Cel puțin jumătate din idei au `access_needed` gol sau doar opțional („fără el las locuri marcate”), ca să poată fi construite chiar în noaptea aprobării.
 - Două categorii, cu câmpul `track`, implicit 3–4 idei în fiecare (preferințele pot schimba proporția):
   - `continuare`: duce mai departe un proiect existent al utilizatorului (vezi `CLAUDE.md`) sau un proiect început aici și oprit (`pauza`, ori `gata` cu o continuare evidentă). Spune în `why` ce exact continuă.
   - `nou`: un proiect care nu există încă.
