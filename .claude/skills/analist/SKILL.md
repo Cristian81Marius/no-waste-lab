@@ -42,6 +42,7 @@ Verifică dacă ce scrie în `access_needed` e acum disponibil: repo-ul se poate
      - încape într-o sesiune de constructor (≤ ~4 ore de lucru efectiv);
      - are un livrabil și criterii de acceptare verificabile (comenzi de test, ce se vede).
      Prima etapă dă deja ceva folosibil. Ultima etapă e predarea: README și instrucțiuni de folosire.
+     Dacă utilizatorul are ceva de dat (acces, date, o decizie), pui întâi etapele care merg fără el: schelet, date parțiale, locuri marcate. Etapa 1 depinde de ce lipsește doar dacă nu se poate altfel.
    - `HANDOFF.md`: „Următorul pas: etapa 1 – …”, contextul minim și capcanele cunoscute.
 5. Fă commit și push pe `main` în `no-waste-lab`, doar cu fișierele din `projects/<slug>/`.
 5b. **Dacă proiectul are nevoie de un repo separat:**
@@ -61,7 +62,7 @@ Verifică dacă ce scrie în `access_needed` e acum disponibil: repo-ul se poate
    - `milestones_total`, `milestones_done: 0`, `progress_pct: 0`;
    - `sessions_estimate` și `tools`, actualizate;
    - `access_needed`: text scurt, punctele separate prin „; ”, gol dacă utilizatorul nu are nimic de făcut;
-   - `status`: `necesita_acces` dacă utilizatorul are ceva de făcut, altfel `pregatita`.
+   - `status`: `pregatita` dacă etapa 1 se poate face acum, chiar dacă utilizatorul are de dat ceva pentru etapele de mai târziu (rămâne în `user_todo` și `access_needed`); `necesita_acces` doar dacă nici etapa 1 nu poate începe fără el.
 7. Scrie documentul în `runs` și dă mesajul final. Dacă vreo idee a ajuns la `necesita_acces`, primul rând e: „ACȚIUNE NECESARĂ: <titlul ideii>: <ce trebuie dat>”.
 
 ## Principii
